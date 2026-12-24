@@ -143,6 +143,76 @@
         </div>
     </div>
 
+    <!-- Admin Edit Member Modal -->
+    <div id="admin-edit-user-modal" class="hidden fixed inset-0 z-[9995] modal-backdrop flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl shadow-2xl max-w-md w-full p-6 fade-in border border-slate-200 max-h-[90vh] overflow-y-auto">
+            <div class="flex items-center justify-between mb-4">
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-xl bg-blue-100 text-blue-600 flex items-center justify-center">
+                        <i class="fa-solid fa-user-pen text-lg"></i>
+                    </div>
+                    <div>
+                        <h3 class="text-lg font-bold text-slate-900">Edit Member</h3>
+                        <p class="text-xs text-slate-500">Modify member details, designation, role & status</p>
+                    </div>
+                </div>
+                <button type="button" onclick="closeAdminEditUserModal()" class="text-slate-400 hover:text-slate-700 p-1">
+                    <i class="fa-solid fa-xmark text-xl"></i>
+                </button>
+            </div>
+            <form onsubmit="saveAdminUserEdit(event)" class="space-y-3.5">
+                <input type="hidden" id="edit-user-id">
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Full Name *</label>
+                    <input type="text" id="edit-user-name" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm outline-none focus:ring-2 focus:ring-blue-500">
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Gmail / Email *</label>
+                    <input type="email" id="edit-user-email" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm outline-none focus:ring-2 focus:ring-blue-500">
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 uppercase mb-1">WhatsApp Number *</label>
+                    <input type="text" id="edit-user-whatsapp" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm outline-none focus:ring-2 focus:ring-blue-500">
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Designation / Unit *</label>
+                    <select id="edit-user-designation" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm bg-white outline-none focus:ring-2 focus:ring-blue-500"></select>
+                </div>
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Role</label>
+                        <select id="edit-user-role" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm bg-white outline-none focus:ring-2 focus:ring-blue-500">
+                            <option value="member">Member</option>
+                            <option value="admin">Super User (Admin)</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Status</label>
+                        <select id="edit-user-status" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm bg-white outline-none focus:ring-2 focus:ring-blue-500">
+                            <option value="approved">Approved</option>
+                            <option value="pending">Pending</option>
+                            <option value="rejected">Rejected</option>
+                        </select>
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Photo URL</label>
+                    <input type="url" id="edit-user-photo" placeholder="https://..." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm outline-none focus:ring-2 focus:ring-blue-500">
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 uppercase mb-1">New Password (Optional)</label>
+                    <input type="password" id="edit-user-password" placeholder="Leave blank to keep current password" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm outline-none focus:ring-2 focus:ring-blue-500">
+                </div>
+                <div class="flex justify-end gap-2 pt-3 border-t border-slate-100">
+                    <button type="button" onclick="closeAdminEditUserModal()" class="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition">Cancel</button>
+                    <button type="submit" class="px-4 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold transition shadow">
+                        <i class="fa-solid fa-floppy-disk mr-1"></i> Save User Changes
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
     <!-- ================= AUTHENTICATION SCREEN ================= -->
     <div id="auth-screen" class="min-h-screen bg-gradient-to-br from-navy-950 via-navy-900 to-blue-950 flex items-center justify-center p-4 sm:p-6">
         <div class="w-full max-w-5xl grid grid-cols-1 lg:grid-cols-12 bg-white rounded-3xl shadow-2xl overflow-hidden border border-slate-800/20">
@@ -617,6 +687,49 @@
                         </div>
                     </div>
 
+                    <!-- Manage Team Members (Edit / Modify / Delete) -->
+                    <div class="bg-white rounded-3xl shadow-sm border border-slate-200 overflow-hidden">
+                        <div class="p-5 border-b border-slate-100 flex items-center justify-between">
+                            <h3 class="font-bold text-slate-900"><i class="fa-solid fa-users-gear text-blue-600 mr-2"></i>Manage Team Members</h3>
+                            <span id="admin-users-count" class="text-xs font-bold text-slate-500">0 Users</span>
+                        </div>
+                        <div class="overflow-x-auto">
+                            <table class="w-full text-left border-collapse">
+                                <thead>
+                                    <tr class="bg-slate-50 text-[11px] uppercase tracking-wider text-slate-500 border-b border-slate-200">
+                                        <th class="p-3.5 font-bold">Member</th>
+                                        <th class="p-3.5 font-bold">Designation / Unit</th>
+                                        <th class="p-3.5 font-bold">Role</th>
+                                        <th class="p-3.5 font-bold">Status</th>
+                                        <th class="p-3.5 font-bold text-center">Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="admin-users-table" class="divide-y divide-slate-100 text-xs">
+                                    <!-- Populated dynamically -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <!-- Manage Designations / Units -->
+                    <div class="bg-white rounded-3xl shadow-sm border border-slate-200 overflow-hidden">
+                        <div class="p-5 border-b border-slate-100 flex items-center justify-between">
+                            <h3 class="font-bold text-slate-900"><i class="fa-solid fa-briefcase text-purple-600 mr-2"></i>Manage Designations / Units</h3>
+                            <span id="admin-designations-count" class="text-xs font-bold text-slate-500">0 Items</span>
+                        </div>
+                        <div class="p-5 space-y-4">
+                            <form onsubmit="addDesignation(event)" class="flex flex-col sm:flex-row gap-2.5">
+                                <input type="text" id="new-designation-input" required placeholder="Add new Designation / Unit (e.g., Content Strategist)" class="flex-1 px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm outline-none focus:ring-2 focus:ring-purple-500">
+                                <button type="submit" class="px-5 py-2.5 rounded-xl bg-purple-600 hover:bg-purple-700 text-white text-xs font-bold transition shadow shrink-0">
+                                    <i class="fa-solid fa-plus mr-1"></i> Add Unit
+                                </button>
+                            </form>
+                            <div id="admin-designations-list" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5">
+                                <!-- Populated dynamically -->
+                            </div>
+                        </div>
+                    </div>
+
                     <!-- All Duty Submissions Audit Log -->
                     <div class="bg-white rounded-3xl shadow-sm border border-slate-200 overflow-hidden">
                         <div class="p-5 border-b border-slate-100 flex items-center justify-between">
@@ -655,6 +768,20 @@
         const STORAGE_KEY_ENTRIES = 'slrc_duty_entries_v1';
         const STORAGE_KEY_SETTINGS = 'slrc_duty_settings_v1';
         const STORAGE_KEY_SESSION = 'slrc_duty_session_v1';
+        const STORAGE_KEY_DESIGNATIONS = 'slrc_duty_designations_v1';
+
+        const DEFAULT_DESIGNATIONS = [
+            'Social Media Officer',
+            'Video Editor',
+            'Script Writer',
+            'Producer',
+            'Graphic Designer',
+            'Outdoor Coverage Officer',
+            'Head of Digital Media',
+            'Senior Video Editor',
+            'Script Writer & Host'
+        ];
+        let designations = [...DEFAULT_DESIGNATIONS];
 
         const PLATFORMS = ['Facebook', 'YouTube', 'Instagram', 'TikTok'];
         const PLATFORM_ICONS = {
@@ -831,10 +958,17 @@
             const storedUsers = localStorage.getItem(STORAGE_KEY_USERS);
             const storedEntries = localStorage.getItem(STORAGE_KEY_ENTRIES);
             const storedSettings = localStorage.getItem(STORAGE_KEY_SETTINGS);
+            const storedDesignations = localStorage.getItem(STORAGE_KEY_DESIGNATIONS);
 
             if (storedSettings) {
                 try { settings = JSON.parse(storedSettings); } catch (e) {}
             }
+            if (storedDesignations) {
+                try { designations = JSON.parse(storedDesignations); } catch (e) {}
+            } else {
+                saveDesignations();
+            }
+            syncDesignationSelects();
 
             if (storedUsers) {
                 users = JSON.parse(storedUsers);
@@ -945,6 +1079,19 @@
         function saveUsers() { localStorage.setItem(STORAGE_KEY_USERS, JSON.stringify(users)); }
         function saveEntries() { localStorage.setItem(STORAGE_KEY_ENTRIES, JSON.stringify(entries)); }
         function saveSettings() { localStorage.setItem(STORAGE_KEY_SETTINGS, JSON.stringify(settings)); }
+        function saveDesignations() { localStorage.setItem(STORAGE_KEY_DESIGNATIONS, JSON.stringify(designations)); }
+
+        function syncDesignationSelects() {
+            const optionsHtml = designations.map(d => `<option value="${d}">${d}</option>`).join('');
+            const regRole = document.getElementById('reg-role');
+            if (regRole) regRole.innerHTML = optionsHtml;
+            const editDes = document.getElementById('edit-user-designation');
+            if (editDes) {
+                const currentVal = editDes.value;
+                editDes.innerHTML = optionsHtml;
+                if (currentVal && designations.includes(currentVal)) editDes.value = currentVal;
+            }
+        }
 
         // ---------- UI HELPERS (Toasts & Modals) ----------
         function showToast(message, type = 'success') {
@@ -2579,6 +2726,186 @@
                     </tr>
                 `;
             }).join('');
+
+            // Render Manage Team Members Table
+            const usersTbody = document.getElementById('admin-users-table');
+            const usersCountEl = document.getElementById('admin-users-count');
+            if (usersCountEl) usersCountEl.textContent = `${users.length} Users`;
+            if (usersTbody) {
+                usersTbody.innerHTML = users.map(u => `
+                    <tr class="hover:bg-slate-50">
+                        <td class="p-3.5">
+                            <div class="flex items-center gap-2.5">
+                                <img src="${u.photo}" alt="${u.name}" class="w-8 h-8 rounded-full object-cover border border-slate-200 shrink-0">
+                                <div class="min-w-0">
+                                    <p class="font-bold text-slate-900 truncate">${u.name}</p>
+                                    <p class="text-[11px] text-slate-500 truncate">${u.email}</p>
+                                </div>
+                            </div>
+                        </td>
+                        <td class="p-3.5 font-semibold text-slate-700">${u.designation || '-'}</td>
+                        <td class="p-3.5">
+                            <span class="px-2 py-0.5 rounded-full text-[10px] font-bold uppercase ${u.role === 'admin' ? 'bg-rose-100 text-rose-700' : 'bg-blue-100 text-blue-700'}">${u.role === 'admin' ? 'Super User' : 'Member'}</span>
+                        </td>
+                        <td class="p-3.5">
+                            <span class="px-2 py-0.5 rounded-full text-[10px] font-bold uppercase ${
+                                u.status === 'approved' ? 'bg-emerald-100 text-emerald-700' :
+                                u.status === 'pending' ? 'bg-amber-100 text-amber-800' : 'bg-slate-200 text-slate-600'
+                            }">${u.status}</span>
+                        </td>
+                        <td class="p-3.5 text-center whitespace-nowrap">
+                            <button type="button" onclick="openAdminEditUserModal('${u.id}')" class="px-2.5 py-1.5 rounded-lg bg-blue-100 hover:bg-blue-600 text-blue-700 hover:text-white text-[11px] font-bold transition mr-1" title="Edit Member">
+                                <i class="fa-solid fa-pen"></i> Edit
+                            </button>
+                            ${u.id !== currentUser.id ? `
+                                <button type="button" onclick="deleteUserAccount('${u.id}')" class="px-2.5 py-1.5 rounded-lg bg-rose-100 hover:bg-rose-600 text-rose-700 hover:text-white text-[11px] font-bold transition" title="Delete Member">
+                                    <i class="fa-solid fa-trash-can"></i> Delete
+                                </button>
+                            ` : `<span class="text-[10px] text-slate-400 font-semibold ml-1">(You)</span>`}
+                        </td>
+                    </tr>
+                `).join('');
+            }
+
+            // Render Manage Designations / Units
+            const desList = document.getElementById('admin-designations-list');
+            const desCountEl = document.getElementById('admin-designations-count');
+            if (desCountEl) desCountEl.textContent = `${designations.length} Units`;
+            if (desList) {
+                desList.innerHTML = designations.map((d, idx) => `
+                    <div class="flex items-center justify-between gap-2 p-2.5 rounded-xl bg-slate-50 border border-slate-200">
+                        <span class="text-xs font-bold text-slate-800 truncate">${d}</span>
+                        <div class="flex items-center gap-1 shrink-0">
+                            <button type="button" onclick="renameDesignation(${idx})" class="p-1.5 rounded-lg text-blue-600 hover:bg-blue-100 transition" title="Rename">
+                                <i class="fa-solid fa-pen text-[11px]"></i>
+                            </button>
+                            <button type="button" onclick="deleteDesignation(${idx})" class="p-1.5 rounded-lg text-rose-600 hover:bg-rose-100 transition" title="Delete">
+                                <i class="fa-solid fa-trash-can text-[11px]"></i>
+                            </button>
+                        </div>
+                    </div>
+                `).join('');
+            }
+        }
+
+        function openAdminEditUserModal(userId) {
+            const u = users.find(usr => usr.id === userId);
+            if (!u) return;
+            if (u.designation && !designations.includes(u.designation)) {
+                designations.push(u.designation);
+                saveDesignations();
+            }
+            syncDesignationSelects();
+            document.getElementById('edit-user-id').value = u.id;
+            document.getElementById('edit-user-name').value = u.name;
+            document.getElementById('edit-user-email').value = u.email;
+            document.getElementById('edit-user-whatsapp').value = u.whatsapp || '';
+            document.getElementById('edit-user-designation').value = u.designation || designations[0] || '';
+            document.getElementById('edit-user-role').value = u.role || 'member';
+            document.getElementById('edit-user-status').value = u.status || 'approved';
+            document.getElementById('edit-user-photo').value = u.photo || '';
+            document.getElementById('edit-user-password').value = '';
+            document.getElementById('admin-edit-user-modal').classList.remove('hidden');
+        }
+
+        function closeAdminEditUserModal() {
+            document.getElementById('admin-edit-user-modal').classList.add('hidden');
+        }
+
+        function saveAdminUserEdit(event) {
+            event.preventDefault();
+            const userId = document.getElementById('edit-user-id').value;
+            const u = users.find(usr => usr.id === userId);
+            if (!u) return;
+            u.name = document.getElementById('edit-user-name').value.trim();
+            u.email = document.getElementById('edit-user-email').value.trim().toLowerCase();
+            u.whatsapp = document.getElementById('edit-user-whatsapp').value.trim();
+            u.designation = document.getElementById('edit-user-designation').value;
+            u.role = document.getElementById('edit-user-role').value;
+            u.status = document.getElementById('edit-user-status').value;
+            const photoUrl = document.getElementById('edit-user-photo').value.trim();
+            if (photoUrl) u.photo = photoUrl;
+            const newPass = document.getElementById('edit-user-password').value;
+            if (newPass) u.password = newPass;
+
+            saveUsers();
+            if (currentUser && currentUser.id === u.id) {
+                currentUser = u;
+                document.getElementById('sidebar-user-name').textContent = u.name;
+                document.getElementById('sidebar-user-role').textContent = u.designation;
+                document.getElementById('sidebar-user-photo').src = u.photo;
+            }
+            closeAdminEditUserModal();
+            updatePendingBadge();
+            renderAdminPanel();
+            showToast(`Updated ${u.name}'s profile!`, 'success');
+        }
+
+        function deleteUserAccount(userId) {
+            if (userId === currentUser.id) {
+                showToast('You cannot delete your own active Super User account.', 'warning');
+                return;
+            }
+            const u = users.find(usr => usr.id === userId);
+            if (!u) return;
+            users = users.filter(usr => usr.id !== userId);
+            saveUsers();
+            updatePendingBadge();
+            renderAdminPanel();
+            showToast(`Deleted user ${u.name}.`, 'info');
+        }
+
+        function addDesignation(event) {
+            event.preventDefault();
+            const input = document.getElementById('new-designation-input');
+            const val = input.value.trim();
+            if (!val) return;
+            if (designations.some(d => d.toLowerCase() === val.toLowerCase())) {
+                showToast('This Designation / Unit already exists.', 'warning');
+                return;
+            }
+            designations.push(val);
+            saveDesignations();
+            syncDesignationSelects();
+            input.value = '';
+            renderAdminPanel();
+            showToast(`Added "${val}" to Designations / Units!`, 'success');
+        }
+
+        function renameDesignation(idx) {
+            const oldName = designations[idx];
+            const input = document.getElementById('new-designation-input');
+            const newName = input ? input.value.trim() : '';
+            if (!newName) {
+                if (input) {
+                    input.value = oldName;
+                    input.focus();
+                }
+                showToast(`Type the new name for "${oldName}" in the input box and click Rename again.`, 'info');
+                return;
+            }
+            designations[idx] = newName;
+            users.forEach(u => {
+                if (u.designation === oldName) u.designation = newName;
+            });
+            saveDesignations();
+            saveUsers();
+            syncDesignationSelects();
+            if (input) input.value = '';
+            renderAdminPanel();
+            showToast(`Renamed "${oldName}" to "${newName}".`, 'success');
+        }
+
+        function deleteDesignation(idx) {
+            if (designations.length <= 1) {
+                showToast('At least one Designation / Unit is required.', 'warning');
+                return;
+            }
+            const removed = designations.splice(idx, 1)[0];
+            saveDesignations();
+            syncDesignationSelects();
+            renderAdminPanel();
+            showToast(`Removed "${removed}" from Designations / Units.`, 'info');
         }
 
         function approveMember(userId) {
