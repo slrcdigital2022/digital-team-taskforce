@@ -1,0 +1,2625 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SLRC Social Media Duty Rating System</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <!-- Google Fonts: Inter & Noto Sans Sinhala -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+Sinhala:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Chart.js for Profile Analytics -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- SheetJS (xlsx) for Real Multi-Sheet Excel Export -->
+    <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'Noto Sans Sinhala', 'sans-serif'],
+                    },
+                    colors: {
+                        navy: {
+                            800: '#1e293b',
+                            900: '#0f172a',
+                            950: '#020617',
+                        },
+                        gold: {
+                            400: '#fbbf24',
+                            500: '#f59e0b',
+                            600: '#d97706',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            font-family: 'Inter', 'Noto Sans Sinhala', sans-serif;
+            background-color: #f1f5f9;
+        }
+        /* Custom scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #e2e8f0;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #94a3b8;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #64748b;
+        }
+        .fade-in {
+            animation: fadeIn 0.25s ease-out forwards;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(6px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        /* Glass / Modal backdrop */
+        .modal-backdrop {
+            background-color: rgba(15, 23, 42, 0.75);
+            backdrop-filter: blur(4px);
+        }
+        /* Sinhala text line height improvement */
+        .sinhala-text {
+            line-height: 1.7;
+        }
+    </style>
+</head>
+<body class="text-slate-800 antialiased min-h-screen flex flex-col">
+
+    <!-- Toast Notification Container (No alert() used) -->
+    <div id="toast-container" class="fixed top-4 right-4 z-[9999] flex flex-col gap-2 max-w-sm w-full pointer-events-none px-4 sm:px-0"></div>
+
+    <!-- Custom Confirm/Info Modal -->
+    <div id="custom-modal" class="hidden fixed inset-0 z-[9990] modal-backdrop flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl shadow-2xl max-w-md w-full p-6 fade-in border border-slate-200">
+            <div class="flex items-start gap-3">
+                <div id="custom-modal-icon" class="w-10 h-10 rounded-full bg-blue-100 text-blue-600 flex items-center justify-center shrink-0">
+                    <i class="fa-solid fa-circle-info text-lg"></i>
+                </div>
+                <div class="flex-1">
+                    <h3 id="custom-modal-title" class="text-lg font-bold text-slate-900">Notice</h3>
+                    <p id="custom-modal-message" class="text-sm text-slate-600 mt-1 sinhala-text"></p>
+                </div>
+            </div>
+            <div class="mt-6 flex justify-end gap-2" id="custom-modal-actions">
+                <button onclick="closeCustomModal()" class="px-4 py-2 rounded-xl bg-slate-900 text-white text-sm font-semibold hover:bg-slate-800 transition">OK</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Off-Day Edit Modal -->
+    <div id="offday-edit-modal" class="hidden fixed inset-0 z-[9995] modal-backdrop flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl shadow-2xl max-w-md w-full p-6 fade-in border border-slate-200">
+            <div class="flex items-center justify-between mb-4">
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-xl bg-purple-100 text-purple-600 flex items-center justify-center">
+                        <i class="fa-solid fa-calendar-pen text-lg"></i>
+                    </div>
+                    <div>
+                        <h3 class="text-lg font-bold text-slate-900">Edit Off-Day Entry</h3>
+                        <p class="text-xs text-slate-500">Modify date, update notes, or remove this day</p>
+                    </div>
+                </div>
+                <button type="button" onclick="closeOffDayEditModal()" class="text-slate-400 hover:text-slate-700 p-1">
+                    <i class="fa-solid fa-xmark text-xl"></i>
+                </button>
+            </div>
+            <form onsubmit="saveOffDayEdit(event)" class="space-y-4">
+                <input type="hidden" id="edit-offday-id">
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 uppercase mb-1.5">Off-Day Date *</label>
+                    <input type="date" id="edit-offday-date" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm outline-none focus:ring-2 focus:ring-purple-500">
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 uppercase mb-1.5">Duty Description / Notes</label>
+                    <input type="text" id="edit-offday-notes" placeholder="e.g., Sunday live broadcast, special event..." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm outline-none focus:ring-2 focus:ring-purple-500">
+                </div>
+                <div class="flex items-center justify-between pt-3 border-t border-slate-100 gap-2">
+                    <button type="button" onclick="deleteOffDayFromModal()" class="px-4 py-2.5 rounded-xl bg-rose-100 hover:bg-rose-600 text-rose-700 hover:text-white text-xs font-bold transition flex items-center gap-1.5">
+                        <i class="fa-solid fa-trash-can"></i> Remove Day
+                    </button>
+                    <div class="flex gap-2">
+                        <button type="button" onclick="closeOffDayEditModal()" class="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition">Cancel</button>
+                        <button type="submit" class="px-4 py-2.5 rounded-xl bg-purple-600 hover:bg-purple-700 text-white text-xs font-bold transition shadow">
+                            <i class="fa-solid fa-floppy-disk mr-1"></i> Save Changes
+                        </button>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ================= AUTHENTICATION SCREEN ================= -->
+    <div id="auth-screen" class="min-h-screen bg-gradient-to-br from-navy-950 via-navy-900 to-blue-950 flex items-center justify-center p-4 sm:p-6">
+        <div class="w-full max-w-5xl grid grid-cols-1 lg:grid-cols-12 bg-white rounded-3xl shadow-2xl overflow-hidden border border-slate-800/20">
+            
+            <!-- Left Branding Panel -->
+            <div class="lg:col-span-5 bg-navy-900 text-white p-8 sm:p-10 flex flex-col justify-between relative overflow-hidden">
+                <div class="absolute -top-24 -right-24 w-64 h-64 bg-gold-500/10 rounded-full blur-3xl"></div>
+                <div class="absolute -bottom-24 -left-24 w-64 h-64 bg-blue-600/20 rounded-full blur-3xl"></div>
+                
+                <div class="relative z-10">
+                    <div class="flex items-center gap-3 mb-8">
+                        <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-gold-400 to-gold-600 flex items-center justify-center text-navy-950 font-black text-xl shadow-lg">
+                            <i class="fa-solid fa-tower-broadcast"></i>
+                        </div>
+                        <div>
+                            <h1 class="text-xl font-extrabold tracking-tight text-white">SLRC Social Media</h1>
+                            <p class="text-xs text-gold-400 font-semibold uppercase tracking-widest">Duty Rating System</p>
+                        </div>
+                    </div>
+
+                    <h2 class="text-2xl sm:text-3xl font-bold leading-tight mb-4">
+                        Performance-Based <span class="text-gold-400">Point System</span>
+                    </h2>
+                    <p class="text-slate-300 text-sm leading-relaxed mb-6 sinhala-text">
+                        රූපවාහිනී නාලිකාවේ සමාජ මාධ්‍ය කණ්ඩායමේ මාසික කාර්යසාධනය, නිර්මාණාත්මක දායකත්වය සහ දක්ෂතා ඇගයීමේ නිල පද්ධතිය.
+                    </p>
+
+                    <div class="space-y-3 text-sm text-slate-300">
+                        <div class="flex items-center gap-3">
+                            <i class="fa-solid fa-check-circle text-gold-400"></i>
+                            <span>10 Bilingual Duty Categories & Auto Points</span>
+                        </div>
+                        <div class="flex items-center gap-3">
+                            <i class="fa-solid fa-trophy text-gold-400"></i>
+                            <span>Live Monthly Leaderboard & Talent Areas</span>
+                        </div>
+                        <div class="flex items-center gap-3">
+                            <i class="fa-solid fa-file-excel text-gold-400"></i>
+                            <span>Excel & Word Monthly Drive Backups</span>
+                        </div>
+                        <div class="flex items-center gap-3">
+                            <i class="fa-solid fa-user-shield text-gold-400"></i>
+                            <span>Super User Approval Workflow</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Demo Credentials Box -->
+                <div class="relative z-10 mt-8 p-4 rounded-2xl bg-white/5 border border-white/10 backdrop-blur-sm">
+                    <p class="text-xs font-semibold text-gold-400 uppercase tracking-wider mb-2">
+                        <i class="fa-solid fa-key mr-1"></i> Quick Demo Access
+                    </p>
+                    <div class="text-xs text-slate-300 space-y-1 mb-3">
+                        <p><strong class="text-white">Super User:</strong> admin@slrc.lk / admin123</p>
+                        <p><strong class="text-white">Team Member:</strong> kasun@slrc.lk / pass123</p>
+                    </div>
+                    <div class="flex flex-wrap gap-2">
+                        <button type="button" onclick="quickLogin('admin@slrc.lk', 'admin123')" class="flex-1 px-3 py-2 rounded-xl bg-gold-500 hover:bg-gold-400 text-navy-950 font-bold text-xs transition shadow">
+                            <i class="fa-solid fa-shield-halved mr-1"></i> Demo Super User
+                        </button>
+                        <button type="button" onclick="quickLogin('kasun@slrc.lk', 'pass123')" class="flex-1 px-3 py-2 rounded-xl bg-blue-600 hover:bg-blue-500 text-white font-bold text-xs transition shadow">
+                            <i class="fa-solid fa-user mr-1"></i> Demo Member
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right Auth Forms Panel -->
+            <div class="lg:col-span-7 p-6 sm:p-10 bg-white flex flex-col justify-center">
+                <!-- Auth Tabs -->
+                <div class="flex p-1.5 bg-slate-100 rounded-2xl mb-6">
+                    <button id="tab-login" onclick="switchAuthTab('login')" class="flex-1 py-2.5 text-sm font-bold rounded-xl transition bg-white text-navy-900 shadow-sm">
+                        <i class="fa-solid fa-right-to-bracket mr-1.5"></i> Login
+                    </button>
+                    <button id="tab-register" onclick="switchAuthTab('register')" class="flex-1 py-2.5 text-sm font-bold rounded-xl transition text-slate-500 hover:text-navy-900">
+                        <i class="fa-solid fa-user-plus mr-1.5"></i> Create New Member
+                    </button>
+                </div>
+
+                <!-- Pending Approval Banner (Shown if needed) -->
+                <div id="pending-banner" class="hidden mb-5 p-4 rounded-2xl bg-amber-50 border border-amber-200 text-amber-900 text-sm flex items-start gap-3">
+                    <i class="fa-solid fa-clock text-amber-500 text-lg mt-0.5"></i>
+                    <div>
+                        <p class="font-bold">Pending Super User Approval</p>
+                        <p class="text-xs mt-1 text-amber-800">Your account has been created and is awaiting approval from the Super User (Admin). Once approved, you can log in and submit your duties.</p>
+                    </div>
+                </div>
+
+                <!-- Login Form -->
+                <form id="login-form" onsubmit="handleLogin(event)" class="space-y-4">
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">Gmail / Email Address</label>
+                        <div class="relative">
+                            <i class="fa-solid fa-envelope absolute left-3.5 top-3.5 text-slate-400"></i>
+                            <input type="email" id="login-email" required placeholder="name@slrc.lk or gmail.com" class="w-full pl-10 pr-4 py-3 rounded-xl border border-slate-300 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none text-sm transition">
+                        </div>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">Password</label>
+                        <div class="relative">
+                            <i class="fa-solid fa-lock absolute left-3.5 top-3.5 text-slate-400"></i>
+                            <input type="password" id="login-password" required placeholder="Enter your password" class="w-full pl-10 pr-4 py-3 rounded-xl border border-slate-300 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none text-sm transition">
+                        </div>
+                    </div>
+                    <button type="submit" class="w-full py-3.5 rounded-xl bg-navy-900 hover:bg-blue-700 text-white font-bold text-sm shadow-lg transition flex items-center justify-center gap-2 mt-2">
+                        <i class="fa-solid fa-arrow-right-to-bracket"></i> Sign In to Dashboard
+                    </button>
+                </form>
+
+                <!-- Register Form -->
+                <form id="register-form" onsubmit="handleRegister(event)" class="hidden space-y-3.5">
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Full Name *</label>
+                            <input type="text" id="reg-name" required placeholder="e.g., Nimal Perera" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-blue-500 outline-none text-sm">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Gmail / Email *</label>
+                            <input type="email" id="reg-email" required placeholder="nimal@gmail.com" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-blue-500 outline-none text-sm">
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 uppercase mb-1">WhatsApp Number *</label>
+                            <input type="text" id="reg-whatsapp" required placeholder="+94 77 123 4567" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-blue-500 outline-none text-sm">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Designation / Unit *</label>
+                            <select id="reg-role" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-blue-500 outline-none text-sm bg-white">
+                                <option value="Social Media Officer">Social Media Officer</option>
+                                <option value="Video Editor">Video Editor</option>
+                                <option value="Script Writer">Script Writer</option>
+                                <option value="Producer">Producer</option>
+                                <option value="Graphic Designer">Graphic Designer</option>
+                                <option value="Outdoor Coverage Officer">Outdoor Coverage Officer</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <!-- Photo Upload with Preview -->
+                    <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 flex items-center gap-4">
+                        <img id="reg-photo-preview" src="https://placehold.co/100x100/0f172a/f59e0b?text=Photo" alt="Preview" class="w-14 h-14 rounded-full object-cover border-2 border-white shadow shrink-0">
+                        <div class="flex-1 min-w-0">
+                            <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Profile Photo (Upload or URL)</label>
+                            <input type="file" id="reg-photo-file" accept="image/*" onchange="previewRegisterPhoto(event)" class="block w-full text-xs text-slate-500 file:mr-2 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-blue-50 file:text-blue-700 hover:file:bg-blue-100">
+                            <input type="url" id="reg-photo-url" placeholder="Or paste image URL..." oninput="previewRegisterPhotoUrl(this.value)" class="mt-1.5 w-full px-2.5 py-1 rounded-lg border border-slate-200 text-xs outline-none focus:ring-1 focus:ring-blue-500">
+                        </div>
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Password *</label>
+                        <input type="password" id="reg-password" required minlength="4" placeholder="Create a password" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-blue-500 outline-none text-sm">
+                    </div>
+
+                    <button type="submit" class="w-full py-3 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-sm shadow-lg transition flex items-center justify-center gap-2">
+                        <i class="fa-solid fa-paper-plane"></i> Request Member Account (Requires Admin Approval)
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- ================= MAIN APPLICATION SHELL ================= -->
+    <div id="app-shell" class="hidden min-h-screen flex flex-col lg:flex-row">
+        
+        <!-- Mobile Header -->
+        <header class="lg:hidden bg-navy-900 text-white p-4 flex items-center justify-between sticky top-0 z-40 shadow-md">
+            <div class="flex items-center gap-2.5">
+                <div class="w-9 h-9 rounded-xl bg-gold-500 flex items-center justify-center text-navy-950 font-black">
+                    <i class="fa-solid fa-tower-broadcast"></i>
+                </div>
+                <div>
+                    <h1 class="text-sm font-bold leading-tight">SLRC Duty System</h1>
+                    <p class="text-[10px] text-gold-400 uppercase font-semibold">Social Media Team</p>
+                </div>
+            </div>
+            <button onclick="toggleMobileSidebar()" class="p-2 rounded-lg bg-white/10 hover:bg-white/20 text-white">
+                <i class="fa-solid fa-bars text-lg"></i>
+            </button>
+        </header>
+
+        <!-- Sidebar Navigation -->
+        <aside id="sidebar" class="fixed inset-y-0 left-0 z-50 w-72 bg-navy-900 text-white transform -translate-x-full lg:translate-x-0 lg:static lg:flex flex-col transition-transform duration-200 ease-in-out shadow-xl shrink-0">
+            <!-- Brand Header -->
+            <div class="p-6 border-b border-slate-800 flex items-center justify-between">
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-gold-400 to-gold-600 flex items-center justify-center text-navy-950 font-black text-lg shadow">
+                        <i class="fa-solid fa-tower-broadcast"></i>
+                    </div>
+                    <div>
+                        <h1 class="text-base font-extrabold tracking-tight">SLRC Team</h1>
+                        <p class="text-[10px] text-gold-400 uppercase tracking-widest font-bold">Duty Rating System</p>
+                    </div>
+                </div>
+                <button onclick="toggleMobileSidebar()" class="lg:hidden text-slate-400 hover:text-white">
+                    <i class="fa-solid fa-xmark text-xl"></i>
+                </button>
+            </div>
+
+            <!-- Month/Year Selector -->
+            <div class="p-4 border-b border-slate-800 bg-navy-950/50">
+                <label class="block text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-1.5">
+                    <i class="fa-regular fa-calendar-days mr-1 text-gold-400"></i> Active Reporting Month
+                </label>
+                <select id="global-month-select" onchange="onMonthChange(this.value)" class="w-full px-3 py-2 rounded-xl bg-slate-800 border border-slate-700 text-white text-sm font-semibold focus:ring-2 focus:ring-gold-500 outline-none">
+                    <!-- Populated dynamically -->
+                </select>
+            </div>
+
+            <!-- Navigation Links -->
+            <nav class="flex-1 p-4 space-y-1.5 overflow-y-auto">
+                <button onclick="navigate('feed')" data-nav="feed" class="nav-btn w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-semibold transition text-slate-300 hover:bg-slate-800 hover:text-white">
+                    <i class="fa-solid fa-circle-plus w-5 text-center text-gold-400"></i>
+                    <span>Submit Duty / Feed</span>
+                </button>
+                <button onclick="navigate('leaderboard')" data-nav="leaderboard" class="nav-btn w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-semibold transition text-slate-300 hover:bg-slate-800 hover:text-white">
+                    <i class="fa-solid fa-trophy w-5 text-center text-gold-400"></i>
+                    <span>Team Leaderboard</span>
+                </button>
+                <button onclick="navigate('top20')" data-nav="top20" class="nav-btn w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-semibold transition text-slate-300 hover:bg-slate-800 hover:text-white">
+                    <i class="fa-solid fa-fire-flame-curved w-5 text-center text-orange-400"></i>
+                    <span>Top 20 Posts</span>
+                </button>
+                <button onclick="navigate('profile')" data-nav="profile" class="nav-btn w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-semibold transition text-slate-300 hover:bg-slate-800 hover:text-white">
+                    <i class="fa-solid fa-id-badge w-5 text-center text-blue-400"></i>
+                    <span>My Profile & Talents</span>
+                </button>
+                <button onclick="navigate('backup')" data-nav="backup" class="nav-btn w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-semibold transition text-slate-300 hover:bg-slate-800 hover:text-white">
+                    <i class="fa-brands fa-google-drive w-5 text-center text-emerald-400"></i>
+                    <span>Monthly Backup & Export</span>
+                </button>
+                <button id="nav-admin-btn" onclick="navigate('admin')" data-nav="admin" class="hidden nav-btn w-full flex items-center justify-between px-4 py-3 rounded-xl text-sm font-semibold transition text-slate-300 hover:bg-slate-800 hover:text-white">
+                    <span class="flex items-center gap-3">
+                        <i class="fa-solid fa-user-shield w-5 text-center text-rose-400"></i>
+                        <span>Super User Panel</span>
+                    </span>
+                    <span id="pending-count-badge" class="hidden px-2 py-0.5 text-[10px] font-bold bg-rose-500 text-white rounded-full">0</span>
+                </button>
+            </nav>
+
+            <!-- Logged-in User Footer -->
+            <div class="p-4 border-t border-slate-800 bg-navy-950/60">
+                <div class="flex items-center gap-3 mb-3">
+                    <img id="sidebar-user-photo" src="" alt="User" class="w-10 h-10 rounded-full object-cover border-2 border-gold-500 shrink-0">
+                    <div class="min-w-0 flex-1">
+                        <p id="sidebar-user-name" class="text-sm font-bold text-white truncate">User Name</p>
+                        <p id="sidebar-user-role" class="text-[11px] text-slate-400 truncate">Designation</p>
+                    </div>
+                </div>
+                <button onclick="handleLogout()" class="w-full py-2 rounded-xl bg-slate-800 hover:bg-rose-600 text-slate-200 hover:text-white text-xs font-bold transition flex items-center justify-center gap-2">
+                    <i class="fa-solid fa-right-from-bracket"></i> Sign Out
+                </button>
+            </div>
+        </aside>
+
+        <!-- Main Content Area -->
+        <main class="flex-1 min-w-0 overflow-y-auto p-4 sm:p-6 lg:p-8">
+            <div class="max-w-6xl mx-auto">
+
+                <!-- ========== VIEW 1: SUBMIT DUTY / DATA FEED ========== -->
+                <section id="view-feed" class="app-view fade-in space-y-6">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                        <div>
+                            <h2 class="text-2xl font-extrabold text-slate-900">Submit Duty / Data Feed</h2>
+                            <p class="text-sm text-slate-500">Select a category below to read the official board instructions and record your work for <span id="feed-month-label" class="font-bold text-blue-600"></span>.</p>
+                        </div>
+                        <div class="flex items-center gap-3 bg-white px-4 py-2.5 rounded-2xl shadow-sm border border-slate-200">
+                            <div class="w-9 h-9 rounded-xl bg-amber-100 text-amber-600 flex items-center justify-center font-bold">
+                                <i class="fa-solid fa-star"></i>
+                            </div>
+                            <div>
+                                <p class="text-[10px] font-bold text-slate-400 uppercase">Your Month Points</p>
+                                <p id="feed-user-points" class="text-lg font-extrabold text-slate-900 leading-none">0 pts</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 10 Duty Category Cards Grid -->
+                    <div id="duty-categories-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
+                        <!-- Rendered dynamically -->
+                    </div>
+
+                    <!-- Dynamic Data Feed Form Container -->
+                    <div id="duty-form-container" class="bg-white rounded-3xl shadow-md border border-slate-200 overflow-hidden">
+                        <!-- Populated when a category is selected -->
+                    </div>
+                </section>
+
+                <!-- ========== VIEW 2: TEAM LEADERBOARD (LINEUP) ========== -->
+                <section id="view-leaderboard" class="app-view hidden fade-in space-y-6">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-gradient-to-r from-navy-900 to-blue-900 text-white p-6 rounded-3xl shadow-lg">
+                        <div>
+                            <p class="text-xs font-bold text-gold-400 uppercase tracking-widest mb-1">Monthly Rankings Lineup</p>
+                            <h2 class="text-2xl sm:text-3xl font-extrabold">Team Leaderboard (#1 to Last)</h2>
+                            <p class="text-sm text-slate-300 mt-1">Showing approved members ranked by total points for <span id="lb-month-label" class="font-bold text-white"></span>.</p>
+                        </div>
+                        <div class="flex items-center gap-3">
+                            <div class="text-right">
+                                <p class="text-[11px] text-slate-300 uppercase font-semibold">Team Total</p>
+                                <p id="lb-team-total" class="text-2xl font-black text-gold-400">0 pts</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Top 3 Podium Cards -->
+                    <div id="leaderboard-podium" class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                        <!-- Populated dynamically -->
+                    </div>
+
+                    <!-- Full Ranked Table / Lineup List -->
+                    <div class="bg-white rounded-3xl shadow-sm border border-slate-200 overflow-hidden">
+                        <div class="p-4 sm:p-5 border-b border-slate-100 flex items-center justify-between">
+                            <h3 class="font-bold text-slate-900"><i class="fa-solid fa-ranking-star text-gold-500 mr-2"></i>Full Team Lineup</h3>
+                            <span class="text-xs font-semibold text-slate-500" id="lb-member-count">0 Members</span>
+                        </div>
+                        <div id="leaderboard-list" class="divide-y divide-slate-100">
+                            <!-- Populated dynamically -->
+                        </div>
+                    </div>
+                </section>
+
+                <!-- ========== VIEW 2B: TOP 20 POSTS (CASCADING 20→1 PTS) ========== -->
+                <section id="view-top20" class="app-view hidden fade-in space-y-6">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-gradient-to-r from-orange-600 via-rose-600 to-navy-900 text-white p-6 rounded-3xl shadow-lg">
+                        <div>
+                            <p class="text-xs font-bold text-amber-300 uppercase tracking-widest mb-1">
+                                <i class="fa-solid fa-fire-flame-curved mr-1"></i> Last 2 Weeks Most Viewed Rankings
+                            </p>
+                            <h2 class="text-2xl sm:text-3xl font-extrabold">Top 20 Trending Posts</h2>
+                            <p class="text-sm text-orange-100 mt-1">Cascading points for <span id="top20-month-label" class="font-bold text-white"></span>: <strong>#1 = 20 pts</strong>, #2 = 19 pts, … down to <strong>#20 = 1 pt</strong>.</p>
+                        </div>
+                        <div class="text-left sm:text-right shrink-0">
+                            <p class="text-[11px] text-orange-200 uppercase font-semibold">Ranked Posts</p>
+                            <p id="top20-count-label" class="text-2xl font-black text-amber-300">0 Posts</p>
+                        </div>
+                    </div>
+
+                    <!-- Platform Filter Pills -->
+                    <div class="flex flex-wrap items-center gap-2" id="top20-filter-pills">
+                        <!-- Rendered dynamically -->
+                    </div>
+
+                    <!-- #1 Trending Post Featured Hero Card -->
+                    <div id="top20-hero-card">
+                        <!-- Rendered dynamically -->
+                    </div>
+
+                    <!-- Ranked Top 20 List -->
+                    <div class="bg-white rounded-3xl shadow-sm border border-slate-200 overflow-hidden">
+                        <div class="p-4 sm:p-5 border-b border-slate-100 flex items-center justify-between">
+                            <h3 class="font-bold text-slate-900"><i class="fa-solid fa-ranking-star text-orange-500 mr-2"></i>Most Viewed Posts Lineup (Top 20)</h3>
+                            <span class="text-xs font-semibold text-slate-500">Rank #1 (20 pts) → Rank #20 (1 pt)</span>
+                        </div>
+                        <div id="top20-list" class="divide-y divide-slate-100">
+                            <!-- Rendered dynamically -->
+                        </div>
+                    </div>
+                </section>
+
+                <!-- ========== VIEW 3: PROFILE & MOST TALENTED AREAS ========== -->
+                <section id="view-profile" class="app-view hidden fade-in space-y-6">
+                    <!-- Profile Selector Header (if viewing someone else or back to me) -->
+                    <div class="flex items-center justify-between">
+                        <h2 class="text-2xl font-extrabold text-slate-900">Member Profile & Talent Analytics</h2>
+                        <button id="back-to-my-profile-btn" onclick="viewMemberProfile(currentUser.id)" class="hidden px-4 py-2 rounded-xl bg-slate-200 hover:bg-slate-300 text-slate-800 text-xs font-bold transition">
+                            <i class="fa-solid fa-arrow-left mr-1"></i> Back to My Profile
+                        </button>
+                    </div>
+
+                    <div id="profile-content" class="space-y-6">
+                        <!-- Populated dynamically -->
+                    </div>
+                </section>
+
+                <!-- ========== VIEW 4: MONTHLY BACKUP & EXPORT ========== -->
+                <section id="view-backup" class="app-view hidden fade-in space-y-6">
+                    <div>
+                        <h2 class="text-2xl font-extrabold text-slate-900">Monthly Google Drive Backup & Reports</h2>
+                        <p class="text-sm text-slate-500">Export formatted Excel (`.xlsx`) and Microsoft Word (`.doc`) reports for <span id="backup-month-label" class="font-bold text-blue-600"></span> suitable for management & Google Drive archiving.</p>
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        <!-- Excel Backup Card -->
+                        <div class="bg-white rounded-3xl p-6 shadow-sm border border-slate-200 flex flex-col justify-between">
+                            <div>
+                                <div class="w-12 h-12 rounded-2xl bg-emerald-100 text-emerald-600 flex items-center justify-center text-2xl mb-4">
+                                    <i class="fa-solid fa-file-excel"></i>
+                                </div>
+                                <h3 class="text-lg font-bold text-slate-900">Monthly Excel Workbook (.xlsx)</h3>
+                                <p class="text-sm text-slate-500 mt-1 mb-4">Generates a real multi-sheet Excel file ready for Google Sheets / Drive backup containing:</p>
+                                <ul class="text-xs text-slate-600 space-y-2 mb-6">
+                                    <li class="flex items-center gap-2"><i class="fa-solid fa-check text-emerald-500"></i> <strong>Sheet 1:</strong> Leaderboard Summary (Rank, Photo URL, Gmail, WhatsApp, Points, Top Talents)</li>
+                                    <li class="flex items-center gap-2"><i class="fa-solid fa-check text-emerald-500"></i> <strong>Sheet 2:</strong> Platform Breakdown (Facebook, YouTube, Instagram, TikTok)</li>
+                                    <li class="flex items-center gap-2"><i class="fa-solid fa-check text-emerald-500"></i> <strong>Sheet 3:</strong> Complete Duty Entries Log</li>
+                                </ul>
+                            </div>
+                            <button onclick="exportMonthlyExcel()" class="w-full py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm shadow transition flex items-center justify-center gap-2">
+                                <i class="fa-solid fa-download"></i> Download Monthly Excel (.xlsx)
+                            </button>
+                        </div>
+
+                        <!-- Word Backup Card -->
+                        <div class="bg-white rounded-3xl p-6 shadow-sm border border-slate-200 flex flex-col justify-between">
+                            <div>
+                                <div class="w-12 h-12 rounded-2xl bg-blue-100 text-blue-600 flex items-center justify-center text-2xl mb-4">
+                                    <i class="fa-solid fa-file-word"></i>
+                                </div>
+                                <h3 class="text-lg font-bold text-slate-900">Monthly Word Document (.doc)</h3>
+                                <p class="text-sm text-slate-500 mt-1 mb-4">Generates a clean, Board-Proposal-style Word document featuring:</p>
+                                <ul class="text-xs text-slate-600 space-y-2 mb-6">
+                                    <li class="flex items-center gap-2"><i class="fa-solid fa-check text-blue-500"></i> SLRC Social Media Team Official Report Header</li>
+                                    <li class="flex items-center gap-2"><i class="fa-solid fa-check text-blue-500"></i> Ranked Performance Summary Table & Top Talents</li>
+                                    <li class="flex items-center gap-2"><i class="fa-solid fa-check text-blue-500"></i> Bilingual Category Breakdown & Duty Logs</li>
+                                </ul>
+                            </div>
+                            <button onclick="exportMonthlyWord()" class="w-full py-3 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-sm shadow transition flex items-center justify-center gap-2">
+                                <i class="fa-solid fa-download"></i> Download Monthly Word (.doc)
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Google Drive Folder Helper -->
+                    <div class="bg-gradient-to-br from-slate-900 to-navy-800 text-white rounded-3xl p-6 shadow-lg">
+                        <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+                            <div class="flex items-start gap-4">
+                                <div class="w-12 h-12 rounded-2xl bg-white/10 text-gold-400 flex items-center justify-center text-2xl shrink-0">
+                                    <i class="fa-brands fa-google-drive"></i>
+                                </div>
+                                <div>
+                                    <h3 class="text-lg font-bold">Google Drive Backup Folder Integration</h3>
+                                    <p class="text-xs text-slate-300 mt-1 max-w-xl">
+                                        Download your monthly Excel & Word backup files above, then upload them directly to your team's shared Google Drive backup folder using the quick link below.
+                                    </p>
+                                </div>
+                            </div>
+                            <button onclick="openDriveFolder()" class="px-5 py-3 rounded-xl bg-gold-500 hover:bg-gold-400 text-navy-950 font-bold text-sm transition shrink-0 shadow">
+                                <i class="fa-solid fa-arrow-up-right-from-square mr-1.5"></i> Open Drive Backup Folder
+                            </button>
+                        </div>
+
+                        <!-- Super User Drive URL Config -->
+                        <div class="mt-5 pt-4 border-t border-white/10 flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
+                            <input type="url" id="drive-folder-input" placeholder="Paste Google Drive Backup Folder URL (https://drive.google.com/...)" class="flex-1 px-4 py-2.5 rounded-xl bg-white/10 border border-white/20 text-white placeholder-slate-400 text-xs outline-none focus:ring-2 focus:ring-gold-400">
+                            <button onclick="saveDriveFolderUrl()" class="px-4 py-2.5 rounded-xl bg-white/15 hover:bg-white/25 text-white text-xs font-bold transition">
+                                <i class="fa-solid fa-floppy-disk mr-1"></i> Save Folder Link
+                            </button>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- ========== VIEW 5: SUPER USER ADMIN PANEL ========== -->
+                <section id="view-admin" class="app-view hidden fade-in space-y-6">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                        <div>
+                            <h2 class="text-2xl font-extrabold text-slate-900">Super User Admin Panel</h2>
+                            <p class="text-sm text-slate-500">Approve or reject new member registrations, manage team members, and audit duty submissions.</p>
+                        </div>
+                        <span class="px-3 py-1.5 rounded-full bg-rose-100 text-rose-700 text-xs font-bold uppercase tracking-wider self-start">
+                            <i class="fa-solid fa-shield-halved mr-1"></i> Admin Access Only
+                        </span>
+                    </div>
+
+                    <!-- Pending Member Approvals -->
+                    <div class="bg-white rounded-3xl shadow-sm border border-slate-200 overflow-hidden">
+                        <div class="p-5 border-b border-slate-100 flex items-center justify-between bg-amber-50/60">
+                            <h3 class="font-bold text-slate-900"><i class="fa-solid fa-user-clock text-amber-500 mr-2"></i>Pending Member Approvals</h3>
+                            <span id="admin-pending-count" class="px-2.5 py-0.5 rounded-full bg-amber-200 text-amber-900 text-xs font-bold">0 Pending</span>
+                        </div>
+                        <div id="admin-pending-list" class="divide-y divide-slate-100">
+                            <!-- Populated dynamically -->
+                        </div>
+                    </div>
+
+                    <!-- All Duty Submissions Audit Log -->
+                    <div class="bg-white rounded-3xl shadow-sm border border-slate-200 overflow-hidden">
+                        <div class="p-5 border-b border-slate-100 flex items-center justify-between">
+                            <h3 class="font-bold text-slate-900"><i class="fa-solid fa-list-check text-blue-600 mr-2"></i>Monthly Duty Submissions Log</h3>
+                            <span id="admin-entries-count" class="text-xs font-bold text-slate-500">0 Entries</span>
+                        </div>
+                        <div class="overflow-x-auto">
+                            <table class="w-full text-left border-collapse">
+                                <thead>
+                                    <tr class="bg-slate-50 text-[11px] uppercase tracking-wider text-slate-500 border-b border-slate-200">
+                                        <th class="p-3.5 font-bold">Date</th>
+                                        <th class="p-3.5 font-bold">Member</th>
+                                        <th class="p-3.5 font-bold">Category</th>
+                                        <th class="p-3.5 font-bold">Programme / Details</th>
+                                        <th class="p-3.5 font-bold">Platforms</th>
+                                        <th class="p-3.5 font-bold text-right">Points</th>
+                                        <th class="p-3.5 font-bold text-center">Action</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="admin-entries-table" class="divide-y divide-slate-100 text-xs">
+                                    <!-- Populated dynamically -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </section>
+
+            </div>
+        </main>
+    </div>
+
+    <!-- ================= APPLICATION LOGIC ================= -->
+    <script>
+        // ---------- CONSTANTS & BILINGUAL DUTY CATEGORIES ----------
+        const STORAGE_KEY_USERS = 'slrc_duty_users_v1';
+        const STORAGE_KEY_ENTRIES = 'slrc_duty_entries_v1';
+        const STORAGE_KEY_SETTINGS = 'slrc_duty_settings_v1';
+        const STORAGE_KEY_SESSION = 'slrc_duty_session_v1';
+
+        const PLATFORMS = ['Facebook', 'YouTube', 'Instagram', 'TikTok'];
+        const PLATFORM_ICONS = {
+            Facebook: '<i class="fa-brands fa-facebook text-blue-600"></i>',
+            YouTube: '<i class="fa-brands fa-youtube text-red-600"></i>',
+            Instagram: '<i class="fa-brands fa-instagram text-pink-600"></i>',
+            TikTok: '<i class="fa-brands fa-tiktok text-slate-900"></i>'
+        };
+
+        const DUTY_CATEGORIES = [
+            {
+                id: 'baseline',
+                code: '01',
+                shortTitle: 'Baseline Target',
+                titleSi: '01. මුලික ඉලක්කය (Baseline Target)',
+                descSi: 'රූපවාහිනී නාලිකාව මඟින් විකාශනය කරනු ලබන උසස් ප්‍රමිතිකයන් යුත් වැඩසටහන් වල අන්තර්ගත කොටස් වලින් කෙටි විඩියෝ දර්ශන Clips cut හෝ ජායාරූප එකතුවක් දවස් 7ට Face book/ Tiktok/ Instagram/ Youtube යනාදී Platforms වලට අදාල වන්නා වූ චැනල් සහ pages වලට upload කිරීම. Facebook, YouTube, Instagram, Tiktok මේ සදහා එකකට ලකුණු 01 බැගින් ලකුණු 4ක් හිමිවේ.',
+                descEn: 'Cut short video clips or photo sets from TV broadcast programmes and upload within 7 days to assigned Facebook, TikTok, Instagram, and YouTube channels/pages. (1 pt per platform, max 4 pts)',
+                icon: 'fa-bullseye',
+                color: 'blue',
+                mode: 'per_platform',
+                ptsPerPlatform: 1,
+                flatPts: 0
+            },
+            {
+                id: 'stretch',
+                code: '02',
+                shortTitle: 'Stretch Target',
+                titleSi: '02. උත්සාහක ඉලක්කය (Stretch Target)',
+                descSi: 'රූපවාහිනී නාලිකාව මඟින් විකාශනය කරනු ලබන උසස් ප්‍රමිතිකයන් යුත් වැඩසටහන් වල අන්තර්ගත කොටස් වලින් කෙටි විඩියෝ දර්ශන Clips cut වෙනස් විදියකට පරිශීලකයා වෙත ආකාර්ශණිය වන අයුරින් සාරාංශයක් හෝ Edit කර AI Voice Over / Text Animation / Trending Music භාවිතා කර නැවත වෙනස් අයුරකින් නිර්මාණය කරනු ලබන විශේෂ විඩියෝ හෝ ඡායාරූප නිර්මාණය කිරීම. එකකට ලකුණු 02 බැගින් ලකුණු 8ක් හිමිවේ.',
+                descEn: 'Re-edit TV programme clips attractively as a summary using AI Voice Over, Text Animation, or Trending Music. (2 pts per platform, max 8 pts)',
+                icon: 'fa-wand-magic-sparkles',
+                color: 'indigo',
+                mode: 'per_platform',
+                ptsPerPlatform: 2,
+                flatPts: 0
+            },
+            {
+                id: 'new_content',
+                code: '03',
+                shortTitle: 'New Content',
+                titleSi: '03. නව අන්තර්ගතය (New Content)',
+                descSi: 'රූපවාහිනී නාලිකාව මඟින් විකාශනය කරනු ලබන උසස් ප්‍රමිතිකයන් යුත් වැඩසටහනෙන්ම වෙනස් අයුරකින් අලුත්ම දෙයක් ලෙස විඩියෝ හෝ ඡායාරූප නිර්මාණය කිරීම. (Ex: Behind the Scenes, Cast Interview, Funny Moments Compilation) එය සම්පූර්ණයෙන්ම Original විය යුතුය. එකකට ලකුණු 03 බැගින් ලකුණු 12ක් හිමිවේ.',
+                descEn: 'Create completely original content based on the TV programme (e.g., Behind the Scenes, Cast Interview, Funny Moments Compilation). (3 pts per platform, max 12 pts)',
+                icon: 'fa-lightbulb',
+                color: 'amber',
+                mode: 'per_platform',
+                ptsPerPlatform: 3,
+                flatPts: 0
+            },
+            {
+                id: 'outdoor',
+                code: '04',
+                shortTitle: 'Outdoor Coverage',
+                titleSi: '04. ඒකාබද්ධ නිෂ්පාදන ක්‍රියාවලිය සහ නිර්මාණාත්මක දායකත්වය (Outdoor Coverage & Creative)',
+                descSi: 'සංස්ථාවෙන් පිටත රාජකාරී පවරා ඇති නිළධාරියකු විසින් සිදුකරනු ලබන පටිගත කිරීම්, බාහිර ආවරණ කටයුතු (Outdoor Coverage), ඡායාරූපකරණය, වීඩියෝකරණය, වීඩියෝ සංස්කරණය, Graphic Designing, Voice Over, Caption Writing සහ Post-production කටයුතු. එකකට ලකුණු 02 බැගින් ලකුණු 8ක් හිමිවේ.',
+                descEn: 'Direct creative contribution outside corporation premises: Outdoor Coverage, Photography, Videography, Editing, Graphic Design, Voice Over, Caption Writing. (2 pts per platform, max 8 pts)',
+                icon: 'fa-video',
+                color: 'rose',
+                mode: 'per_platform',
+                ptsPerPlatform: 2,
+                flatPts: 0
+            },
+            {
+                id: 'off_day',
+                code: '05',
+                shortTitle: 'Off-Day / Special Duty',
+                titleSi: '05. නිවාඩු දින හා විශේෂ රාජකාරි දායකත්වය (Off-Day / Special Duty)',
+                descSi: 'නිලධාරියාගේ සාමාන්‍ය රාජකාරි දිනවලින් බැහැරව, සංස්ථාවේ අවශ්‍යතාවය මත හෝ පවරනු ලබන විශේෂ රාජකාරි සඳහා නිවාඩු දිනයකදී (Off Day) සහභාගී වී සමාජ මාධ්‍ය ප්‍රචාරණ හා අදාළ නිෂ්පාදන කටයුතු සඳහා දායක වීම. මේ සඳහා ලකුණු 05 හිමිවේ.',
+                descEn: 'Attending and completing specially assigned social media/production duties on an official Off-Day (live programmes, outdoor shoots, special events). (5 pts flat)',
+                icon: 'fa-calendar-check',
+                color: 'purple',
+                mode: 'flat',
+                ptsPerPlatform: 0,
+                flatPts: 5
+            },
+            {
+                id: 'analysis',
+                code: '06',
+                shortTitle: 'Performance Analysis',
+                titleSi: '06. සමාජ මාධ්‍ය කාර්යසාධන විශ්ලේෂණය (Social Media Performance Analysis)',
+                descSi: 'Facebook, YouTube, Instagram සහ TikTok යන සමාජ මාධ්‍ය වේදිකාවල පළ කරන ලද Content සඳහා ලැබෙන Views, Reach, Engagement, Likes, Comments, Shares, Saves, Watch Time, Followers Growth වැනි දත්ත භාවිතා කර විශ්ලේෂණයක් සිදු කළ යුතුය.',
+                descEn: 'Analyze audience response & performance using Views, Reach, Engagement, Likes, Comments, Shares, Saves, Watch Time & Follower Growth. (Default: 3 pts)',
+                icon: 'fa-chart-line',
+                color: 'teal',
+                mode: 'flat',
+                ptsPerPlatform: 0,
+                flatPts: 3
+            },
+            {
+                id: 'programme_upload',
+                code: '07',
+                shortTitle: 'Programme Upload',
+                titleSi: '07. Programme Upload',
+                descSi: 'රූපවාහිනී නාලිකාව මඟින් විකාශනය කරනු ලබන වැඩසටහන්වලට අදාළ Video / Programme නියමිත තාක්ෂණික ප්‍රමිතීන්ට අනුකූලව සකස් කර, අදාළ සමාජ මාධ්‍ය Platform Channel / Page වෙත නිවැරදි තොරතුරු සහිතව Upload කිරීම.',
+                descEn: 'Prepare TV programme videos to technical standards and upload to YouTube with accurate metadata. Enter Programme Name and valid YouTube link. (3 pts)',
+                icon: 'fa-cloud-arrow-up',
+                color: 'sky',
+                mode: 'youtube_only',
+                ptsPerPlatform: 0,
+                flatPts: 3
+            },
+            {
+                id: 'monitoring',
+                code: '09',
+                shortTitle: 'Page Monitoring',
+                titleSi: '09. පවරා ඇති සමාජ මාධ්‍ය Pages සහ Channels අධීක්ෂණය (Monitoring)',
+                descSi: 'එක් එක් නිලධාරියා වෙත පවරා ඇති Facebook Pages, YouTube Channels, Instagram Pages, TikTok Accounts ඇතුළු අදාළ සමාජ මාධ්‍ය Platform නිරන්තරයෙන් නිරීක්ෂණය කිරීම සහ එම Pages / Channels වල නිවැරදි ක්‍රියාකාරීත්වය පවත්වාගෙන යාම.',
+                descEn: 'Continuously monitor assigned Facebook Pages, YouTube Channels, Instagram Pages, and TikTok Accounts to maintain performance and health. (Default: 2 pts)',
+                icon: 'fa-eye',
+                color: 'cyan',
+                mode: 'flat',
+                ptsPerPlatform: 0,
+                flatPts: 2
+            },
+            {
+                id: 'top_post',
+                code: '10',
+                shortTitle: 'Last 2 Weeks Top Post',
+                titleSi: '10. Last 2 Weeks Most Viewed Post (Top 20 Cascading)',
+                descSi: 'පසුගිය සති 2 තුළ (දින 14) වැඩිම නැරඹුම් (Views) ලබාගත් Post එක Views ප්‍රමාණය සහ Analytics Report Google Drive Link එක සමඟ ඇතුළත් කරන්න. වැඩිම Views අනුව #1 සිට #20 දක්වා ලකුණු 20 සිට 1 දක්වා ලැබේ.',
+                descEn: 'Submit a top-viewed post from the past 14 days with 1 valid platform link, Views Count, and Analytics Report Google Drive URL. Ranked automatically in Top 20 Posts: #1 = 20 pts down to #20 = 1 pt.',
+                icon: 'fa-fire',
+                color: 'emerald',
+                mode: 'top_post',
+                ptsPerPlatform: 0,
+                flatPts: 0
+            }
+        ];
+
+        // ---------- STATE ----------
+        let users = [];
+        let entries = [];
+        let settings = { driveFolderUrl: 'https://drive.google.com/drive/my-drive' };
+        let currentUser = null;
+        let selectedMonth = '2026-12';
+        let selectedCategoryId = 'baseline';
+        let profileChartInstance = null;
+        let regPhotoBase64 = '';
+        let selectedOffDays = [];
+        let selectedTopPostPlatform = null;
+        let top20PlatformFilter = 'All';
+
+        // ---------- URL VALIDATION HELPERS ----------
+        function isValidPlatformUrl(platform, url) {
+            if (!url) return false;
+            const clean = url.trim().toLowerCase();
+            try {
+                const parsed = new URL(clean);
+                if (!['http:', 'https:'].includes(parsed.protocol)) return false;
+                const host = parsed.hostname.replace(/^www\./, '');
+                if (platform === 'Facebook') return host.includes('facebook.com') || host === 'fb.watch' || host.endsWith('.fb.watch') || host === 'fb.com';
+                if (platform === 'YouTube') return host.includes('youtube.com') || host === 'youtu.be';
+                if (platform === 'Instagram') return host.includes('instagram.com') || host === 'instagr.am';
+                if (platform === 'TikTok') return host.includes('tiktok.com');
+                if (platform === 'GoogleDrive') return host.includes('drive.google.com') || host.includes('docs.google.com');
+                return false;
+            } catch (e) {
+                return false;
+            }
+        }
+
+        function getUserOffDaysCount(userId, month = selectedMonth) {
+            return entries.filter(e => e.userId === userId && e.month === month && e.categoryId === 'off_day').length;
+        }
+
+        function getUserExistingOffDayDates(userId, month = selectedMonth) {
+            return entries
+                .filter(e => e.userId === userId && e.month === month && e.categoryId === 'off_day')
+                .map(e => e.date);
+        }
+
+        // ---------- INITIAL SEED DATA ----------
+        function initData() {
+            const storedUsers = localStorage.getItem(STORAGE_KEY_USERS);
+            const storedEntries = localStorage.getItem(STORAGE_KEY_ENTRIES);
+            const storedSettings = localStorage.getItem(STORAGE_KEY_SETTINGS);
+
+            if (storedSettings) {
+                try { settings = JSON.parse(storedSettings); } catch (e) {}
+            }
+
+            if (storedUsers) {
+                users = JSON.parse(storedUsers);
+            } else {
+                users = [
+                    {
+                        id: 'u-admin',
+                        name: 'SLRC Admin (Super User)',
+                        email: 'admin@slrc.lk',
+                        password: 'admin123',
+                        role: 'admin',
+                        designation: 'Head of Digital Media',
+                        whatsapp: '+94 77 100 0001',
+                        photo: 'https://placehold.co/150x150/0f172a/f59e0b?text=Admin',
+                        status: 'approved',
+                        joinedAt: '2026-01-10'
+                    },
+                    {
+                        id: 'u-kasun',
+                        name: 'Kasun Perera',
+                        email: 'kasun@slrc.lk',
+                        password: 'pass123',
+                        role: 'member',
+                        designation: 'Senior Video Editor',
+                        whatsapp: '+94 77 234 5678',
+                        photo: 'https://placehold.co/150x150/2563eb/ffffff?text=KP',
+                        status: 'approved',
+                        joinedAt: '2026-02-01'
+                    },
+                    {
+                        id: 'u-nethmi',
+                        name: 'Nethmi Fernando',
+                        email: 'nethmi@slrc.lk',
+                        password: 'pass123',
+                        role: 'member',
+                        designation: 'Script Writer & Host',
+                        whatsapp: '+94 71 345 6789',
+                        photo: 'https://placehold.co/150x150/db2777/ffffff?text=NF',
+                        status: 'approved',
+                        joinedAt: '2026-02-15'
+                    },
+                    {
+                        id: 'u-chamara',
+                        name: 'Chamara Silva',
+                        email: 'chamara@slrc.lk',
+                        password: 'pass123',
+                        role: 'member',
+                        designation: 'Social Media Officer',
+                        whatsapp: '+94 76 456 7890',
+                        photo: 'https://placehold.co/150x150/059669/ffffff?text=CS',
+                        status: 'approved',
+                        joinedAt: '2026-03-01'
+                    },
+                    {
+                        id: 'u-dinusha',
+                        name: 'Dinusha Jayasinghe',
+                        email: 'dinusha@slrc.lk',
+                        password: 'pass123',
+                        role: 'member',
+                        designation: 'Outdoor Coverage Officer',
+                        whatsapp: '+94 70 567 8901',
+                        photo: 'https://placehold.co/150x150/d97706/ffffff?text=DJ',
+                        status: 'approved',
+                        joinedAt: '2026-04-01'
+                    },
+                    {
+                        id: 'u-pending1',
+                        name: 'Tharindu Bandara',
+                        email: 'tharindu.b@gmail.com',
+                        password: 'pass123',
+                        role: 'member',
+                        designation: 'Graphic Designer',
+                        whatsapp: '+94 75 987 6543',
+                        photo: 'https://placehold.co/150x150/7c3aed/ffffff?text=TB',
+                        status: 'pending',
+                        joinedAt: '2026-12-23'
+                    }
+                ];
+                saveUsers();
+            }
+
+            if (storedEntries) {
+                entries = JSON.parse(storedEntries);
+            } else {
+                entries = [
+                    { id: 'e1', userId: 'u-kasun', month: '2026-12', date: '2026-12-03', categoryId: 'stretch', programme: 'Nugasevana Morning Show', platforms: ['Facebook', 'YouTube', 'Instagram', 'TikTok'], points: 8, url: 'https://youtube.com/shorts/demo1', notes: 'AI Voice Over + Trending Music recap reel' },
+                    { id: 'e2', userId: 'u-kasun', month: '2026-12', date: '2026-12-08', categoryId: 'new_content', programme: 'Rathna Deepaya BTS', platforms: ['Facebook', 'TikTok', 'Instagram'], points: 9, url: 'https://tiktok.com/@slrc/demo2', notes: 'Behind the scenes funny moments' },
+                    { id: 'e3', userId: 'u-kasun', month: '2026-12', date: '2026-12-15', categoryId: 'top_post', programme: 'Weekend Cricket Highlights', platforms: ['Facebook'], points: 0, views: 245000, url: 'https://fb.watch/demo3', analyticsDriveUrl: 'https://drive.google.com/file/d/slrc-fb-cricket/view', notes: '245K views in 14 days' },
+                    { id: 'e3b', userId: 'u-nethmi', month: '2026-12', date: '2026-12-17', categoryId: 'top_post', programme: 'Christmas Carols Live Reel', platforms: ['TikTok'], points: 0, views: 312000, url: 'https://www.tiktok.com/@slrc/video/demo3b', analyticsDriveUrl: 'https://drive.google.com/file/d/slrc-tt-carols/view', notes: 'Viral holiday clip' },
+                    { id: 'e3c', userId: 'u-chamara', month: '2026-12', date: '2026-12-18', categoryId: 'top_post', programme: 'Prime News Breaking Clip', platforms: ['YouTube'], points: 0, views: 198500, url: 'https://youtu.be/demo3c', analyticsDriveUrl: 'https://drive.google.com/file/d/slrc-yt-news/view', notes: 'High watch time' },
+                    { id: 'e3d', userId: 'u-dinusha', month: '2026-12', date: '2026-12-19', categoryId: 'top_post', programme: 'Galle Face Concert BTS', platforms: ['Instagram'], points: 0, views: 154000, url: 'https://www.instagram.com/reel/demo3d/', analyticsDriveUrl: 'https://drive.google.com/file/d/slrc-ig-concert/view', notes: 'Top Instagram Reel' },
+                    { id: 'e4', userId: 'u-nethmi', month: '2026-12', date: '2026-12-04', categoryId: 'script_writing', programme: 'Christmas Special Promo', platforms: ['Facebook', 'Instagram'], points: 3, url: '', notes: '30-sec Reel script approved' },
+                    { id: 'e5', userId: 'u-nethmi', month: '2026-12', date: '2026-12-09', categoryId: 'script_writing', programme: 'New Year Teledrama Teaser', platforms: ['YouTube', 'TikTok'], points: 3, url: '', notes: 'Hook-based script for Shorts' },
+                    { id: 'e6', userId: 'u-nethmi', month: '2026-12', date: '2026-12-12', categoryId: 'new_content', programme: 'Cast Interview Special', platforms: ['Facebook', 'YouTube', 'Instagram', 'TikTok'], points: 12, url: 'https://youtube.com/demo6', notes: 'Full cast fun Q&A' },
+                    { id: 'e7', userId: 'u-chamara', month: '2026-12', date: '2026-12-05', categoryId: 'baseline', programme: 'Prime News 8PM Clips', platforms: ['Facebook', 'YouTube', 'Instagram', 'TikTok'], points: 4, url: '', notes: 'Uploaded within 7 days' },
+                    { id: 'e8', userId: 'u-chamara', month: '2026-12', date: '2026-12-10', categoryId: 'analysis', programme: 'November Monthly Reach Report', platforms: ['Facebook', 'YouTube', 'Instagram', 'TikTok'], points: 3, url: 'https://drive.google.com/file/d/slrc-nov-analysis/view', notes: 'Growth +12%, Watch time up' },
+                    { id: 'e9', userId: 'u-chamara', month: '2026-12', date: '2026-12-14', categoryId: 'monitoring', programme: 'SLRC Official Pages Health', platforms: ['Facebook', 'Instagram'], points: 2, url: 'https://drive.google.com/file/d/slrc-page-monitor/view', notes: 'All comments moderated' },
+                    { id: 'e10', userId: 'u-dinusha', month: '2026-12', date: '2026-12-07', categoryId: 'outdoor', programme: 'Galle Face Charity Concert', platforms: ['Facebook', 'YouTube', 'Instagram', 'TikTok'], points: 8, url: '', notes: 'Videography & live coverage' },
+                    { id: 'e11', userId: 'u-dinusha', month: '2026-12', date: '2026-12-13', categoryId: 'off_day', programme: 'Off-Day Special Duty (2026-12-13)', platforms: ['Facebook', 'YouTube'], points: 5, url: '', notes: 'Full Sunday off-day special duty' },
+                    // November 2026 sample data
+                    { id: 'e12', userId: 'u-kasun', month: '2026-11', date: '2026-11-18', categoryId: 'stretch', programme: 'November Music Fest', platforms: ['Facebook', 'TikTok'], points: 4, url: '', notes: 'Highlight edit' },
+                    { id: 'e13', userId: 'u-nethmi', month: '2026-11', date: '2026-11-20', categoryId: 'script_writing', programme: 'Documentary Promo', platforms: ['YouTube'], points: 3, url: '', notes: 'Voice over script' }
+                ];
+                saveEntries();
+            }
+        }
+
+        function saveUsers() { localStorage.setItem(STORAGE_KEY_USERS, JSON.stringify(users)); }
+        function saveEntries() { localStorage.setItem(STORAGE_KEY_ENTRIES, JSON.stringify(entries)); }
+        function saveSettings() { localStorage.setItem(STORAGE_KEY_SETTINGS, JSON.stringify(settings)); }
+
+        // ---------- UI HELPERS (Toasts & Modals) ----------
+        function showToast(message, type = 'success') {
+            const container = document.getElementById('toast-container');
+            const colors = {
+                success: 'bg-emerald-600 text-white',
+                error: 'bg-rose-600 text-white',
+                info: 'bg-navy-900 text-white',
+                warning: 'bg-amber-500 text-navy-950'
+            };
+            const icons = {
+                success: 'fa-circle-check',
+                error: 'fa-circle-exclamation',
+                info: 'fa-circle-info',
+                warning: 'fa-triangle-exclamation'
+            };
+            const toast = document.createElement('div');
+            toast.className = `pointer-events-auto flex items-center gap-3 px-4 py-3 rounded-2xl shadow-xl text-sm font-semibold fade-in ${colors[type] || colors.info}`;
+            toast.innerHTML = `<i class="fa-solid ${icons[type] || icons.info} text-base"></i><span>${message}</span>`;
+            container.appendChild(toast);
+            setTimeout(() => {
+                toast.style.opacity = '0';
+                toast.style.transition = 'opacity 0.3s ease';
+                setTimeout(() => toast.remove(), 300);
+            }, 3500);
+        }
+
+        function showCustomModal(title, message, iconType = 'info') {
+            document.getElementById('custom-modal-title').textContent = title;
+            document.getElementById('custom-modal-message').textContent = message;
+            const iconWrap = document.getElementById('custom-modal-icon');
+            if (iconType === 'warning') {
+                iconWrap.className = 'w-10 h-10 rounded-full bg-amber-100 text-amber-600 flex items-center justify-center shrink-0';
+                iconWrap.innerHTML = '<i class="fa-solid fa-clock text-lg"></i>';
+            } else {
+                iconWrap.className = 'w-10 h-10 rounded-full bg-blue-100 text-blue-600 flex items-center justify-center shrink-0';
+                iconWrap.innerHTML = '<i class="fa-solid fa-circle-info text-lg"></i>';
+            }
+            document.getElementById('custom-modal').classList.remove('hidden');
+        }
+
+        function closeCustomModal() {
+            document.getElementById('custom-modal').classList.add('hidden');
+        }
+
+        function toggleMobileSidebar() {
+            const sb = document.getElementById('sidebar');
+            sb.classList.toggle('-translate-x-full');
+        }
+
+        // ---------- AUTHENTICATION ----------
+        function switchAuthTab(tab) {
+            const loginForm = document.getElementById('login-form');
+            const regForm = document.getElementById('register-form');
+            const tabLogin = document.getElementById('tab-login');
+            const tabReg = document.getElementById('tab-register');
+            document.getElementById('pending-banner').classList.add('hidden');
+
+            if (tab === 'login') {
+                loginForm.classList.remove('hidden');
+                regForm.classList.add('hidden');
+                tabLogin.className = 'flex-1 py-2.5 text-sm font-bold rounded-xl transition bg-white text-navy-900 shadow-sm';
+                tabReg.className = 'flex-1 py-2.5 text-sm font-bold rounded-xl transition text-slate-500 hover:text-navy-900';
+            } else {
+                loginForm.classList.add('hidden');
+                regForm.classList.remove('hidden');
+                tabReg.className = 'flex-1 py-2.5 text-sm font-bold rounded-xl transition bg-white text-navy-900 shadow-sm';
+                tabLogin.className = 'flex-1 py-2.5 text-sm font-bold rounded-xl transition text-slate-500 hover:text-navy-900';
+            }
+        }
+
+        function previewRegisterPhoto(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                regPhotoBase64 = e.target.result;
+                document.getElementById('reg-photo-preview').src = regPhotoBase64;
+            };
+            reader.readAsDataURL(file);
+        }
+
+        function previewRegisterPhotoUrl(url) {
+            if (url && url.startsWith('http')) {
+                regPhotoBase64 = url;
+                document.getElementById('reg-photo-preview').src = url;
+            }
+        }
+
+        function quickLogin(email, password) {
+            document.getElementById('login-email').value = email;
+            document.getElementById('login-password').value = password;
+            attemptLogin(email, password);
+        }
+
+        function handleLogin(event) {
+            event.preventDefault();
+            const email = document.getElementById('login-email').value.trim().toLowerCase();
+            const password = document.getElementById('login-password').value;
+            attemptLogin(email, password);
+        }
+
+        function attemptLogin(email, password) {
+            const user = users.find(u => u.email.toLowerCase() === email && u.password === password);
+            if (!user) {
+                showToast('Invalid email or password. Please try again.', 'error');
+                return;
+            }
+            if (user.status === 'pending') {
+                document.getElementById('pending-banner').classList.remove('hidden');
+                showCustomModal(
+                    'Pending Super User Approval',
+                    'Your member account is currently pending approval by the Super User (Admin). Once approved, you can log in and submit your duties.',
+                    'warning'
+                );
+                return;
+            }
+            if (user.status === 'rejected') {
+                showToast('Your registration request was declined by the Admin.', 'error');
+                return;
+            }
+
+            currentUser = user;
+            localStorage.setItem(STORAGE_KEY_SESSION, user.id);
+            enterApp();
+            showToast(`Welcome back, ${user.name}!`);
+        }
+
+        function handleRegister(event) {
+            event.preventDefault();
+            const name = document.getElementById('reg-name').value.trim();
+            const email = document.getElementById('reg-email').value.trim().toLowerCase();
+            const whatsapp = document.getElementById('reg-whatsapp').value.trim();
+            const designation = document.getElementById('reg-role').value;
+            const password = document.getElementById('reg-password').value;
+
+            if (users.some(u => u.email.toLowerCase() === email)) {
+                showToast('An account with this email already exists.', 'error');
+                return;
+            }
+
+            const initials = name.split(' ').map(w => w[0]).join('').substring(0, 2).toUpperCase();
+            const photo = regPhotoBase64 || `https://placehold.co/150x150/2563eb/ffffff?text=${encodeURIComponent(initials)}`;
+
+            const newUser = {
+                id: 'u-' + Date.now(),
+                name,
+                email,
+                password,
+                role: 'member',
+                designation,
+                whatsapp,
+                photo,
+                status: 'pending',
+                joinedAt: new Date().toISOString().split('T')[0]
+            };
+
+            users.push(newUser);
+            saveUsers();
+            regPhotoBase64 = '';
+            event.target.reset();
+            document.getElementById('reg-photo-preview').src = 'https://placehold.co/100x100/0f172a/f59e0b?text=Photo';
+
+            switchAuthTab('login');
+            document.getElementById('pending-banner').classList.remove('hidden');
+            showToast('Account requested! Waiting for Super User approval.', 'info');
+        }
+
+        function handleLogout() {
+            currentUser = null;
+            localStorage.removeItem(STORAGE_KEY_SESSION);
+            document.getElementById('app-shell').classList.add('hidden');
+            document.getElementById('auth-screen').classList.remove('hidden');
+            showToast('You have been signed out.', 'info');
+        }
+
+        // ---------- ENTER APP & MONTH SELECTOR ----------
+        function enterApp() {
+            document.getElementById('auth-screen').classList.add('hidden');
+            document.getElementById('app-shell').classList.remove('hidden');
+
+            document.getElementById('sidebar-user-photo').src = currentUser.photo;
+            document.getElementById('sidebar-user-name').textContent = currentUser.name;
+            document.getElementById('sidebar-user-role').textContent = currentUser.designation;
+
+            const adminNav = document.getElementById('nav-admin-btn');
+            if (currentUser.role === 'admin') {
+                adminNav.classList.remove('hidden');
+            } else {
+                adminNav.classList.add('hidden');
+            }
+
+            populateMonthSelector();
+            document.getElementById('drive-folder-input').value = settings.driveFolderUrl || '';
+            updatePendingBadge();
+            navigate('feed');
+        }
+
+        function populateMonthSelector() {
+            const sel = document.getElementById('global-month-select');
+            const months = [
+                { value: '2026-12', label: 'December 2026' },
+                { value: '2026-11', label: 'November 2026' },
+                { value: '2026-10', label: 'October 2026' },
+                { value: '2027-01', label: 'January 2027' }
+            ];
+            sel.innerHTML = months.map(m => `<option value="${m.value}" ${m.value === selectedMonth ? 'selected' : ''}>${m.label}</option>`).join('');
+            updateMonthLabels();
+        }
+
+        function getMonthLabel(ym) {
+            const [y, m] = ym.split('-');
+            const d = new Date(parseInt(y), parseInt(m) - 1, 1);
+            return d.toLocaleDateString('en-US', { month: 'long', year: 'numeric' });
+        }
+
+        function updateMonthLabels() {
+            const label = getMonthLabel(selectedMonth);
+            document.getElementById('feed-month-label').textContent = label;
+            document.getElementById('lb-month-label').textContent = label;
+            const t20Label = document.getElementById('top20-month-label');
+            if (t20Label) t20Label.textContent = label;
+            document.getElementById('backup-month-label').textContent = label;
+        }
+
+        function onMonthChange(val) {
+            selectedMonth = val;
+            updateMonthLabels();
+            refreshCurrentView();
+            showToast(`Switched reporting month to ${getMonthLabel(val)}`, 'info');
+        }
+
+        // ---------- NAVIGATION ----------
+        function navigate(viewId) {
+            document.querySelectorAll('.app-view').forEach(v => v.classList.add('hidden'));
+            document.getElementById(`view-${viewId}`).classList.remove('hidden');
+
+            document.querySelectorAll('.nav-btn').forEach(btn => {
+                if (btn.dataset.nav === viewId) {
+                    btn.classList.add('bg-blue-600', 'text-white', 'shadow-md');
+                    btn.classList.remove('text-slate-300');
+                } else {
+                    btn.classList.remove('bg-blue-600', 'text-white', 'shadow-md');
+                    btn.classList.add('text-slate-300');
+                }
+            });
+
+            // Close sidebar on mobile after click
+            document.getElementById('sidebar').classList.add('-translate-x-full');
+
+            if (viewId === 'feed') renderFeedView();
+            if (viewId === 'leaderboard') renderLeaderboard();
+            if (viewId === 'top20') renderTop20View();
+            if (viewId === 'profile') viewMemberProfile(currentUser.id);
+            if (viewId === 'admin') renderAdminPanel();
+        }
+
+        function refreshCurrentView() {
+            const active = document.querySelector('.app-view:not(.hidden)');
+            if (!active) return;
+            const id = active.id.replace('view-', '');
+            if (id === 'feed') renderFeedView();
+            if (id === 'leaderboard') renderLeaderboard();
+            if (id === 'top20') renderTop20View();
+            if (id === 'profile') viewMemberProfile(currentUser.id);
+            if (id === 'admin') renderAdminPanel();
+        }
+
+        // ---------- ANALYTICS & TALENT CALCULATIONS ----------
+        function getTop20RankedPosts(month = selectedMonth, platformFilter = 'All') {
+            let posts = entries.filter(e => e.month === month && e.categoryId === 'top_post');
+            if (platformFilter && platformFilter !== 'All') {
+                posts = posts.filter(e => (e.platforms || []).includes(platformFilter));
+            }
+            return posts
+                .sort((a, b) => (Number(b.views) || 0) - (Number(a.views) || 0))
+                .map((post, idx) => {
+                    const rank = idx + 1;
+                    const cascadingPoints = rank <= 20 ? Math.max(0, 21 - rank) : 0;
+                    const member = users.find(u => u.id === post.userId);
+                    return { ...post, rank, cascadingPoints, member };
+                });
+        }
+
+        function getEntryEffectivePoints(entry, month = selectedMonth) {
+            if (entry.categoryId !== 'top_post') return Number(entry.points) || 0;
+            const rankedAll = getTop20RankedPosts(month, 'All');
+            const found = rankedAll.find(p => p.id === entry.id);
+            return found ? found.cascadingPoints : 0;
+        }
+
+        function getUserMonthEntries(userId, month = selectedMonth) {
+            return entries.filter(e => e.userId === userId && e.month === month);
+        }
+
+        function getUserMonthPoints(userId, month = selectedMonth) {
+            return getUserMonthEntries(userId, month).reduce((sum, e) => sum + getEntryEffectivePoints(e, month), 0);
+        }
+
+        function getMemberTalents(userId, month = selectedMonth) {
+            const mEntries = getUserMonthEntries(userId, month);
+            const catScores = {};
+            const platScores = { Facebook: 0, YouTube: 0, Instagram: 0, TikTok: 0 };
+
+            mEntries.forEach(e => {
+                const cat = DUTY_CATEGORIES.find(c => c.id === e.categoryId);
+                if (cat) {
+                    catScores[cat.shortTitle] = (catScores[cat.shortTitle] || 0) + getEntryEffectivePoints(e, month);
+                }
+                (e.platforms || []).forEach(p => {
+                    platScores[p] = (platScores[p] || 0) + 1;
+                });
+            });
+
+            const topCategories = Object.entries(catScores)
+                .sort((a, b) => b[1] - a[1])
+                .map(([name, pts]) => ({ name, pts, type: 'Category' }));
+
+            const topPlatforms = Object.entries(platScores)
+                .filter(([, count]) => count > 0)
+                .sort((a, b) => b[1] - a[1])
+                .map(([name, count]) => ({ name, count, type: 'Platform' }));
+
+            return { topCategories, topPlatforms, platScores, catScores };
+        }
+
+        function getRankedMembers(month = selectedMonth) {
+            const approved = users.filter(u => u.status === 'approved');
+            return approved
+                .map(u => {
+                    const pts = getUserMonthPoints(u.id, month);
+                    const talents = getMemberTalents(u.id, month);
+                    const entryCount = getUserMonthEntries(u.id, month).length;
+                    const offDaysCount = getUserOffDaysCount(u.id, month);
+                    return { ...u, monthPoints: pts, talents, entryCount, offDaysCount };
+                })
+                .sort((a, b) => b.monthPoints - a.monthPoints);
+        }
+
+        // ---------- VIEW 1: SUBMIT DUTY / FEED ----------
+        function renderFeedView() {
+            document.getElementById('feed-user-points').textContent = `${getUserMonthPoints(currentUser.id)} pts`;
+
+            const grid = document.getElementById('duty-categories-grid');
+            grid.innerHTML = DUTY_CATEGORIES.map(cat => {
+                const isActive = cat.id === selectedCategoryId;
+                return `
+                    <button type="button" onclick="selectDutyCategory('${cat.id}')"
+                        class="text-left p-3.5 rounded-2xl border-2 transition flex flex-col justify-between gap-2 ${
+                            isActive
+                                ? 'bg-navy-900 border-gold-500 text-white shadow-lg scale-[1.02]'
+                                : 'bg-white border-slate-200 text-slate-700 hover:border-blue-400 hover:shadow-sm'
+                        }">
+                        <div class="flex items-center justify-between w-full">
+                            <span class="w-8 h-8 rounded-xl flex items-center justify-center text-sm ${
+                                isActive ? 'bg-gold-500 text-navy-950' : 'bg-slate-100 text-blue-600'
+                            }">
+                                <i class="fa-solid ${cat.icon}"></i>
+                            </span>
+                            <span class="text-[10px] font-black uppercase px-2 py-0.5 rounded-full ${
+                                isActive ? 'bg-white/15 text-gold-300' : 'bg-slate-100 text-slate-500'
+                            }">#${cat.code}</span>
+                        </div>
+                        <div>
+                            <p class="text-xs font-bold leading-snug">${cat.shortTitle}</p>
+                            <p class="text-[10px] mt-0.5 ${isActive ? 'text-slate-300' : 'text-slate-400'}">
+                                ${cat.mode === 'per_platform' ? `${cat.ptsPerPlatform} pt / platform` : `${cat.flatPts} pts flat`}
+                            </p>
+                        </div>
+                    </button>
+                `;
+            }).join('');
+
+            renderDutyForm(selectedCategoryId);
+        }
+
+        function selectDutyCategory(catId) {
+            selectedCategoryId = catId;
+            selectedOffDays = [];
+            selectedTopPostPlatform = null;
+            renderFeedView();
+        }
+
+        function renderOffDayCalendarHtml() {
+            const [yearStr, monthStr] = selectedMonth.split('-');
+            const year = parseInt(yearStr, 10);
+            const monthIdx = parseInt(monthStr, 10) - 1;
+            const firstDay = new Date(year, monthIdx, 1).getDay();
+            const daysInMonth = new Date(year, monthIdx + 1, 0).getDate();
+            const existingDates = getUserExistingOffDayDates(currentUser.id, selectedMonth);
+            const dayHeaders = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+
+            let cells = '';
+            for (let i = 0; i < firstDay; i++) {
+                cells += `<div class="h-12 rounded-xl bg-slate-50/50"></div>`;
+            }
+            for (let d = 1; d <= daysInMonth; d++) {
+                const dateStr = `${yearStr}-${monthStr}-${String(d).padStart(2, '0')}`;
+                const existingEntry = entries.find(e => e.userId === currentUser.id && e.month === selectedMonth && e.categoryId === 'off_day' && e.date === dateStr);
+                const isSelected = selectedOffDays.includes(dateStr);
+
+                if (existingEntry) {
+                    cells += `
+                        <button type="button" onclick="openOffDayEditModal('${existingEntry.id}')" title="Click to modify or remove ${dateStr}"
+                            class="h-12 rounded-xl border-2 border-emerald-400 bg-emerald-50 hover:bg-emerald-100 text-emerald-800 font-bold text-sm flex flex-col items-center justify-center transition shadow-sm">
+                            <span>${d}</span>
+                            <span class="text-[9px] uppercase font-black text-emerald-700"><i class="fa-solid fa-pen mr-0.5"></i>Edit</span>
+                        </button>`;
+                } else {
+                    cells += `
+                        <button type="button" onclick="toggleOffDayDate('${dateStr}')"
+                            class="h-12 rounded-xl border-2 transition font-bold text-sm flex flex-col items-center justify-center ${
+                                isSelected
+                                    ? 'bg-purple-600 border-purple-700 text-white shadow-md scale-[1.03]'
+                                    : 'bg-white border-slate-200 text-slate-700 hover:border-purple-400 hover:bg-purple-50'
+                            }">
+                            <span>${d}</span>
+                            ${isSelected ? '<span class="text-[9px] font-black">+5 pts</span>' : ''}
+                        </button>`;
+                }
+            }
+
+            return `
+                <div class="space-y-4">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <p class="text-xs font-bold text-slate-700 uppercase">
+                            <i class="fa-regular fa-calendar-check text-purple-600 mr-1.5"></i>
+                            Click Empty Date(s) to Add • Click Green Date to Edit/Remove
+                        </p>
+                        <div class="flex items-center gap-3 text-[11px] font-semibold">
+                            <span class="inline-flex items-center gap-1"><span class="w-3 h-3 rounded bg-purple-600 inline-block"></span> Selected</span>
+                            <span class="inline-flex items-center gap-1"><span class="w-3 h-3 rounded bg-emerald-100 border border-emerald-400 inline-block"></span> Logged (Editable)</span>
+                        </div>
+                    </div>
+                    <div class="grid grid-cols-7 gap-2 text-center text-[11px] font-bold text-slate-400 uppercase">
+                        ${dayHeaders.map(h => `<div>${h}</div>`).join('')}
+                    </div>
+                    <div class="grid grid-cols-7 gap-2">
+                        ${cells}
+                    </div>
+                    <div class="p-3 rounded-xl bg-purple-50 border border-purple-200 text-xs text-purple-900 flex items-center justify-between">
+                        <span><strong>Off-Days Already Logged This Month:</strong> ${existingDates.length} day(s)</span>
+                        <span><strong>Newly Selected:</strong> ${selectedOffDays.length} day(s)</span>
+                    </div>
+                </div>
+            `;
+        }
+
+        function toggleOffDayDate(dateStr) {
+            const existingDates = getUserExistingOffDayDates(currentUser.id, selectedMonth);
+            if (existingDates.includes(dateStr)) {
+                const entry = entries.find(e => e.userId === currentUser.id && e.month === selectedMonth && e.categoryId === 'off_day' && e.date === dateStr);
+                if (entry) openOffDayEditModal(entry.id);
+                return;
+            }
+            if (selectedOffDays.includes(dateStr)) {
+                selectedOffDays = selectedOffDays.filter(d => d !== dateStr);
+            } else {
+                selectedOffDays.push(dateStr);
+                selectedOffDays.sort();
+            }
+            const calWrap = document.getElementById('offday-calendar-wrap');
+            if (calWrap) calWrap.innerHTML = renderOffDayCalendarHtml();
+            updateLiveSubmissionState('off_day');
+        }
+
+        function openOffDayEditModal(entryId) {
+            const entry = entries.find(e => e.id === entryId);
+            if (!entry) return;
+            document.getElementById('edit-offday-id').value = entry.id;
+            document.getElementById('edit-offday-date').value = entry.date;
+            document.getElementById('edit-offday-notes').value = entry.notes || '';
+            document.getElementById('offday-edit-modal').classList.remove('hidden');
+        }
+
+        function closeOffDayEditModal() {
+            document.getElementById('offday-edit-modal').classList.add('hidden');
+        }
+
+        function saveOffDayEdit(event) {
+            event.preventDefault();
+            const entryId = document.getElementById('edit-offday-id').value;
+            const newDate = document.getElementById('edit-offday-date').value;
+            const newNotes = document.getElementById('edit-offday-notes').value.trim();
+            const entry = entries.find(e => e.id === entryId);
+            if (!entry || !newDate) return;
+
+            const duplicate = entries.some(e => e.id !== entryId && e.userId === entry.userId && e.categoryId === 'off_day' && e.date === newDate);
+            if (duplicate) {
+                showToast(`You already have an Off-Day logged on ${newDate}.`, 'warning');
+                return;
+            }
+
+            entry.date = newDate;
+            entry.month = newDate.substring(0, 7);
+            entry.programme = `Off-Day Special Duty (${newDate})`;
+            entry.notes = newNotes || 'Off-Day calendar submission';
+            saveEntries();
+            closeOffDayEditModal();
+            refreshCurrentView();
+            showToast(`Off-Day updated to ${newDate}!`, 'success');
+        }
+
+        function deleteOffDayFromModal() {
+            const entryId = document.getElementById('edit-offday-id').value;
+            entries = entries.filter(e => e.id !== entryId);
+            saveEntries();
+            closeOffDayEditModal();
+            refreshCurrentView();
+            showToast('Off-Day removed (-5 pts).', 'info');
+        }
+
+        function selectTopPostPlatform(platform) {
+            selectedTopPostPlatform = platform;
+            PLATFORMS.forEach(p => {
+                const input = document.getElementById(`top-post-url-${p}`);
+                const card = document.getElementById(`top-post-card-${p}`);
+                const badge = document.getElementById(`top-post-status-${p}`);
+                if (!input || !card) return;
+                if (p === platform) {
+                    input.disabled = false;
+                    input.classList.remove('bg-slate-100', 'cursor-not-allowed', 'opacity-60');
+                    input.classList.add('bg-white');
+                    card.classList.add('border-emerald-500', 'bg-emerald-50/40', 'ring-2', 'ring-emerald-200');
+                    card.classList.remove('border-slate-200', 'opacity-60');
+                    input.focus();
+                } else {
+                    input.value = '';
+                    input.disabled = true;
+                    input.classList.add('bg-slate-100', 'cursor-not-allowed', 'opacity-60');
+                    input.classList.remove('bg-white');
+                    card.classList.remove('border-emerald-500', 'bg-emerald-50/40', 'ring-2', 'ring-emerald-200');
+                    card.classList.add('border-slate-200', 'opacity-60');
+                    if (badge) badge.innerHTML = '<span class="text-[10px] text-slate-400 font-semibold">Disabled</span>';
+                }
+            });
+            updateLiveSubmissionState('top_post');
+        }
+
+        function renderDutyForm(catId) {
+            const cat = DUTY_CATEGORIES.find(c => c.id === catId);
+            const container = document.getElementById('duty-form-container');
+            const today = new Date().toISOString().split('T')[0];
+
+            let formBodyHtml = '';
+
+            if (cat.mode === 'per_platform') {
+                // Categories 01, 02, 03, 04: Dedicated validated URL per platform
+                formBodyHtml = `
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 uppercase mb-1.5">Programme / Event / Campaign Name *</label>
+                            <input type="text" id="duty-programme" required placeholder="Enter programme or task name" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm outline-none focus:ring-2 focus:ring-blue-500">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 uppercase mb-1.5">Date *</label>
+                            <input type="date" id="duty-date" required value="${today}" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm outline-none focus:ring-2 focus:ring-blue-500">
+                        </div>
+                    </div>
+
+                    <div class="space-y-3">
+                        <label class="block text-xs font-bold text-slate-700 uppercase">
+                            Paste Valid Platform Links Below (Points awarded ONLY for valid links: +${cat.ptsPerPlatform} pt each)
+                        </label>
+                        ${PLATFORMS.map(p => `
+                            <div id="plat-row-${p}" class="p-3 rounded-2xl border-2 border-slate-200 bg-slate-50 transition flex flex-col sm:flex-row sm:items-center gap-3">
+                                <div class="flex items-center gap-2.5 w-32 shrink-0">
+                                    <span class="text-lg">${PLATFORM_ICONS[p]}</span>
+                                    <span class="text-sm font-bold text-slate-800">${p}</span>
+                                </div>
+                                <div class="flex-1 min-w-0">
+                                    <input type="url" id="plat-url-${p}" oninput="updateLiveSubmissionState('${cat.id}')"
+                                        placeholder="Paste valid ${p} URL (https://...)"
+                                        class="w-full px-3.5 py-2 rounded-xl border border-slate-300 bg-white text-sm outline-none focus:ring-2 focus:ring-blue-500">
+                                </div>
+                                <div id="plat-status-${p}" class="sm:w-36 shrink-0 text-right">
+                                    <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-slate-200 text-slate-500 text-[10px] font-bold">
+                                        0 pts • No link
+                                    </span>
+                                </div>
+                            </div>
+                        `).join('')}
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 uppercase mb-1.5">Notes / Details (Optional)</label>
+                        <input type="text" id="duty-notes" placeholder="Optional details, techniques used, location..." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm outline-none focus:ring-2 focus:ring-blue-500">
+                    </div>
+                `;
+            } else if (cat.id === 'off_day') {
+                // Category 05: Calendar-only selection
+                formBodyHtml = `
+                    <div id="offday-calendar-wrap">
+                        ${renderOffDayCalendarHtml()}
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 uppercase mb-1.5">Reason / Assigned Special Duty Note (Optional)</label>
+                        <input type="text" id="duty-notes" placeholder="e.g., Sunday live broadcast, special outdoor coverage..." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm outline-none focus:ring-2 focus:ring-purple-500">
+                    </div>
+                `;
+            } else if (cat.id === 'analysis' || cat.id === 'monitoring') {
+                // Categories 06 & 09: Topic + Google Drive Link
+                formBodyHtml = `
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 uppercase mb-1.5">Topic *</label>
+                            <input type="text" id="duty-topic" required oninput="updateLiveSubmissionState('${cat.id}')" placeholder="Enter report or monitoring topic" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm outline-none focus:ring-2 focus:ring-blue-500">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 uppercase mb-1.5">Date *</label>
+                            <input type="date" id="duty-date" required value="${today}" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm outline-none focus:ring-2 focus:ring-blue-500">
+                        </div>
+                    </div>
+                    <div>
+                        <div class="flex items-center justify-between mb-1.5">
+                            <label class="block text-xs font-bold text-slate-700 uppercase">Google Drive Link * (drive.google.com or docs.google.com)</label>
+                            <span id="gdrive-status" class="text-[10px] font-bold text-slate-400">Required</span>
+                        </div>
+                        <input type="url" id="duty-gdrive" required oninput="updateLiveSubmissionState('${cat.id}')" placeholder="https://drive.google.com/..." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm outline-none focus:ring-2 focus:ring-blue-500">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 uppercase mb-1.5">Notes / Summary (Optional)</label>
+                        <input type="text" id="duty-notes" placeholder="Optional key findings or monitoring notes..." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm outline-none focus:ring-2 focus:ring-blue-500">
+                    </div>
+                `;
+            } else if (cat.id === 'programme_upload') {
+                // Category 07: Programme Name + Valid YouTube Link
+                formBodyHtml = `
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 uppercase mb-1.5">Programme Name *</label>
+                            <input type="text" id="duty-programme" required oninput="updateLiveSubmissionState('${cat.id}')" placeholder="Enter TV programme name" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm outline-none focus:ring-2 focus:ring-blue-500">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 uppercase mb-1.5">Date *</label>
+                            <input type="date" id="duty-date" required value="${today}" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm outline-none focus:ring-2 focus:ring-blue-500">
+                        </div>
+                    </div>
+                    <div>
+                        <div class="flex items-center justify-between mb-1.5">
+                            <label class="block text-xs font-bold text-slate-700 uppercase">YouTube Link * (youtube.com or youtu.be)</label>
+                            <span id="yt-status" class="text-[10px] font-bold text-slate-400">Required</span>
+                        </div>
+                        <input type="url" id="duty-yt" required oninput="updateLiveSubmissionState('${cat.id}')" placeholder="https://www.youtube.com/watch?v=... or https://youtu.be/..." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm outline-none focus:ring-2 focus:ring-blue-500">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 uppercase mb-1.5">Notes / Metadata Summary (Optional)</label>
+                        <input type="text" id="duty-notes" placeholder="Thumbnail, tags, description verified..." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm outline-none focus:ring-2 focus:ring-blue-500">
+                    </div>
+                `;
+            } else if (cat.id === 'script_writing') {
+                // Category 08: Standard bilingual form
+                formBodyHtml = `
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 uppercase mb-1.5">Script Title / Programme *</label>
+                            <input type="text" id="duty-programme" required placeholder="Enter script title" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm outline-none focus:ring-2 focus:ring-blue-500">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 uppercase mb-1.5">Date *</label>
+                            <input type="date" id="duty-date" required value="${today}" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm outline-none focus:ring-2 focus:ring-blue-500">
+                        </div>
+                    </div>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 uppercase mb-1.5">Target Platform</label>
+                            <select id="duty-target-platform" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm bg-white outline-none focus:ring-2 focus:ring-blue-500">
+                                <option value="Facebook">Facebook</option>
+                                <option value="YouTube">YouTube / Shorts</option>
+                                <option value="Instagram">Instagram Reels</option>
+                                <option value="TikTok">TikTok</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 uppercase mb-1.5">Script Link (Optional)</label>
+                            <input type="url" id="duty-url" placeholder="https://docs.google.com/..." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm outline-none focus:ring-2 focus:ring-blue-500">
+                        </div>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 uppercase mb-1.5">Script Description / Summary</label>
+                        <input type="text" id="duty-notes" placeholder="Brief summary of the script concept..." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm outline-none focus:ring-2 focus:ring-blue-500">
+                    </div>
+                `;
+            } else if (cat.id === 'top_post') {
+                // Category 10: Mutually exclusive single platform + Views Count + Analytics Report Google Drive URL
+                formBodyHtml = `
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 uppercase mb-1.5">Post Title / Caption (Optional)</label>
+                            <input type="text" id="duty-programme" placeholder="Enter post title or caption" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm outline-none focus:ring-2 focus:ring-emerald-500">
+                        </div>
+                        <div class="grid grid-cols-2 gap-3">
+                            <div>
+                                <label class="block text-xs font-bold text-slate-700 uppercase mb-1.5">Date *</label>
+                                <input type="date" id="duty-date" required value="${today}" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-sm outline-none focus:ring-2 focus:ring-emerald-500">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold text-slate-700 uppercase mb-1.5">Views Count *</label>
+                                <input type="number" id="duty-views" required min="1" oninput="updateLiveSubmissionState('top_post')" placeholder="e.g., 150000" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-sm outline-none focus:ring-2 focus:ring-emerald-500">
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="space-y-3">
+                        <label class="block text-xs font-bold text-slate-700 uppercase">
+                            Select ONLY ONE Social Media Network & Paste the Top Post Link *
+                        </label>
+                        ${PLATFORMS.map(p => `
+                            <div id="top-post-card-${p}" class="p-3.5 rounded-2xl border-2 border-slate-200 bg-slate-50 transition flex flex-col sm:flex-row sm:items-center gap-3">
+                                <label class="flex items-center gap-2.5 w-36 shrink-0 cursor-pointer">
+                                    <input type="radio" name="top_post_platform" value="${p}" onchange="selectTopPostPlatform('${p}')" class="w-4 h-4 text-emerald-600 focus:ring-emerald-500">
+                                    <span class="text-lg">${PLATFORM_ICONS[p]}</span>
+                                    <span class="text-sm font-bold text-slate-800">${p}</span>
+                                </label>
+                                <div class="flex-1 min-w-0">
+                                    <input type="url" id="top-post-url-${p}" disabled oninput="updateLiveSubmissionState('top_post')"
+                                        placeholder="Select ${p} radio button to enable link input"
+                                        class="w-full px-3.5 py-2 rounded-xl border border-slate-300 bg-slate-100 cursor-not-allowed opacity-60 text-sm outline-none focus:ring-2 focus:ring-emerald-500">
+                                </div>
+                                <div id="top-post-status-${p}" class="sm:w-28 shrink-0 text-right">
+                                    <span class="text-[10px] text-slate-400 font-semibold">Not selected</span>
+                                </div>
+                            </div>
+                        `).join('')}
+                    </div>
+
+                    <div>
+                        <div class="flex items-center justify-between mb-1.5">
+                            <label class="block text-xs font-bold text-slate-700 uppercase">Analytics Report Google Drive URL * (drive.google.com or docs.google.com)</label>
+                            <span id="top-post-gdrive-status" class="text-[10px] font-bold text-slate-400">Required</span>
+                        </div>
+                        <input type="url" id="duty-top-post-gdrive" required oninput="updateLiveSubmissionState('top_post')" placeholder="https://drive.google.com/file/d/..." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm outline-none focus:ring-2 focus:ring-emerald-500">
+                    </div>
+                `;
+            }
+
+            const disableByDefault = cat.id !== 'script_writing';
+
+            container.innerHTML = `
+                <!-- Official Bilingual Instructions Header -->
+                <div class="bg-navy-900 text-white p-5 sm:p-6 border-b border-slate-800">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-3">
+                        <h3 class="text-lg sm:text-xl font-extrabold flex items-center gap-2.5">
+                            <span class="w-9 h-9 rounded-xl bg-gold-500 text-navy-950 flex items-center justify-center text-sm shrink-0">
+                                <i class="fa-solid ${cat.icon}"></i>
+                            </span>
+                            <span>${cat.titleSi}</span>
+                        </h3>
+                        <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-gold-500/20 text-gold-300 border border-gold-500/30 text-xs font-bold self-start">
+                            <i class="fa-solid fa-star"></i>
+                            <span>${cat.mode === 'per_platform' ? `${cat.ptsPerPlatform} pt per valid link` : `${cat.flatPts} pts`}</span>
+                        </span>
+                    </div>
+                    <div class="p-4 rounded-2xl bg-white/5 border border-white/10 space-y-2">
+                        <p class="text-xs sm:text-sm text-slate-100 sinhala-text font-medium">${cat.descSi}</p>
+                        <p class="text-xs text-slate-300 italic border-t border-white/10 pt-2">${cat.descEn}</p>
+                    </div>
+                </div>
+
+                <!-- Data Feed Form -->
+                <form onsubmit="submitDutyEntry(event, '${cat.id}')" class="p-5 sm:p-6 space-y-5">
+                    ${formBodyHtml}
+
+                    <!-- Submit Bar with Live Calculated Points -->
+                    <div class="pt-4 border-t border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                        <div class="flex items-center gap-3">
+                            <div class="w-11 h-11 rounded-2xl bg-amber-100 text-amber-600 flex items-center justify-center font-black text-lg" id="live-points-num">
+                                ${cat.id === 'script_writing' ? cat.flatPts : 0}
+                            </div>
+                            <div>
+                                <p class="text-[11px] font-bold text-slate-400 uppercase">Calculated Points for Entry</p>
+                                <p class="text-sm font-bold text-slate-800" id="live-points-desc">
+                                    ${cat.id === 'script_writing' ? 'Fixed board-proposal score' : 'Complete required fields & valid links'}
+                                </p>
+                            </div>
+                        </div>
+                        <button type="submit" id="duty-submit-btn" ${disableByDefault ? 'disabled' : ''}
+                            class="px-6 py-3.5 rounded-xl font-bold text-sm shadow-lg transition flex items-center justify-center gap-2 ${
+                                disableByDefault
+                                    ? 'bg-slate-300 text-slate-500 cursor-not-allowed'
+                                    : 'bg-blue-600 hover:bg-blue-700 text-white'
+                            }">
+                            <i class="fa-solid fa-paper-plane"></i> Submit Duty & Update Profile
+                        </button>
+                    </div>
+                </form>
+            `;
+        }
+
+        function setSubmitBtnEnabled(enabled) {
+            const btn = document.getElementById('duty-submit-btn');
+            if (!btn) return;
+            btn.disabled = !enabled;
+            if (enabled) {
+                btn.className = 'px-6 py-3.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-sm shadow-lg transition flex items-center justify-center gap-2';
+            } else {
+                btn.className = 'px-6 py-3.5 rounded-xl bg-slate-300 text-slate-500 cursor-not-allowed font-bold text-sm shadow-lg transition flex items-center justify-center gap-2';
+            }
+        }
+
+        function updateLiveSubmissionState(catId) {
+            const cat = DUTY_CATEGORIES.find(c => c.id === catId);
+            const numEl = document.getElementById('live-points-num');
+            const descEl = document.getElementById('live-points-desc');
+            if (!numEl || !descEl) return;
+
+            if (cat.mode === 'per_platform') {
+                let validCount = 0;
+                PLATFORMS.forEach(p => {
+                    const input = document.getElementById(`plat-url-${p}`);
+                    const status = document.getElementById(`plat-status-${p}`);
+                    const row = document.getElementById(`plat-row-${p}`);
+                    const val = input ? input.value.trim() : '';
+                    if (!val) {
+                        status.innerHTML = `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-slate-200 text-slate-500 text-[10px] font-bold">0 pts • No link</span>`;
+                        row.className = 'p-3 rounded-2xl border-2 border-slate-200 bg-slate-50 transition flex flex-col sm:flex-row sm:items-center gap-3';
+                    } else if (isValidPlatformUrl(p, val)) {
+                        validCount++;
+                        status.innerHTML = `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-700 text-[10px] font-bold"><i class="fa-solid fa-circle-check"></i> Valid • +${cat.ptsPerPlatform} pt</span>`;
+                        row.className = 'p-3 rounded-2xl border-2 border-emerald-400 bg-emerald-50/40 transition flex flex-col sm:flex-row sm:items-center gap-3';
+                    } else {
+                        status.innerHTML = `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-rose-100 text-rose-700 text-[10px] font-bold"><i class="fa-solid fa-circle-xmark"></i> Invalid ${p} URL</span>`;
+                        row.className = 'p-3 rounded-2xl border-2 border-rose-300 bg-rose-50/40 transition flex flex-col sm:flex-row sm:items-center gap-3';
+                    }
+                });
+                const pts = validCount * cat.ptsPerPlatform;
+                numEl.textContent = pts;
+                descEl.textContent = validCount > 0 ? `${validCount} valid link(s) × ${cat.ptsPerPlatform} pt` : 'Paste at least 1 valid link';
+                setSubmitBtnEnabled(validCount > 0);
+            } else if (cat.id === 'off_day') {
+                const pts = selectedOffDays.length * 5;
+                numEl.textContent = pts;
+                descEl.textContent = selectedOffDays.length > 0 ? `${selectedOffDays.length} off-day(s) selected × 5 pts` : 'Click date(s) on the calendar';
+                setSubmitBtnEnabled(selectedOffDays.length > 0);
+            } else if (cat.id === 'analysis' || cat.id === 'monitoring') {
+                const topic = (document.getElementById('duty-topic')?.value || '').trim();
+                const link = (document.getElementById('duty-gdrive')?.value || '').trim();
+                const status = document.getElementById('gdrive-status');
+                const validLink = isValidPlatformUrl('GoogleDrive', link);
+                if (!link) {
+                    status.innerHTML = '<span class="text-slate-400">Required</span>';
+                } else if (validLink) {
+                    status.innerHTML = '<span class="text-emerald-600"><i class="fa-solid fa-circle-check"></i> Valid Google Drive Link</span>';
+                } else {
+                    status.innerHTML = '<span class="text-rose-600"><i class="fa-solid fa-circle-xmark"></i> Must be drive.google.com or docs.google.com</span>';
+                }
+                const ready = topic.length > 0 && validLink;
+                numEl.textContent = ready ? cat.flatPts : 0;
+                descEl.textContent = ready ? `Ready to earn ${cat.flatPts} pts` : 'Enter Topic & valid Google Drive link';
+                setSubmitBtnEnabled(ready);
+            } else if (cat.id === 'programme_upload') {
+                const prog = (document.getElementById('duty-programme')?.value || '').trim();
+                const link = (document.getElementById('duty-yt')?.value || '').trim();
+                const status = document.getElementById('yt-status');
+                const validLink = isValidPlatformUrl('YouTube', link);
+                if (!link) {
+                    status.innerHTML = '<span class="text-slate-400">Required</span>';
+                } else if (validLink) {
+                    status.innerHTML = '<span class="text-emerald-600"><i class="fa-solid fa-circle-check"></i> Valid YouTube Link</span>';
+                } else {
+                    status.innerHTML = '<span class="text-rose-600"><i class="fa-solid fa-circle-xmark"></i> Must be youtube.com or youtu.be</span>';
+                }
+                const ready = prog.length > 0 && validLink;
+                numEl.textContent = ready ? cat.flatPts : 0;
+                descEl.textContent = ready ? `Ready to earn ${cat.flatPts} pts` : 'Enter Programme Name & valid YouTube link';
+                setSubmitBtnEnabled(ready);
+            } else if (cat.id === 'top_post') {
+                const views = Number(document.getElementById('duty-views')?.value) || 0;
+                const gdrive = (document.getElementById('duty-top-post-gdrive')?.value || '').trim();
+                const gdriveStatus = document.getElementById('top-post-gdrive-status');
+                const validGdrive = isValidPlatformUrl('GoogleDrive', gdrive);
+
+                if (gdriveStatus) {
+                    if (!gdrive) gdriveStatus.innerHTML = '<span class="text-slate-400">Required</span>';
+                    else if (validGdrive) gdriveStatus.innerHTML = '<span class="text-emerald-600"><i class="fa-solid fa-circle-check"></i> Valid Drive Link</span>';
+                    else gdriveStatus.innerHTML = '<span class="text-rose-600"><i class="fa-solid fa-circle-xmark"></i> Must be drive.google.com / docs.google.com</span>';
+                }
+
+                let validPlatUrl = false;
+                if (selectedTopPostPlatform) {
+                    const input = document.getElementById(`top-post-url-${selectedTopPostPlatform}`);
+                    const status = document.getElementById(`top-post-status-${selectedTopPostPlatform}`);
+                    const val = input ? input.value.trim() : '';
+                    if (!val) {
+                        status.innerHTML = '<span class="text-[10px] text-amber-600 font-bold">Paste link</span>';
+                    } else if (isValidPlatformUrl(selectedTopPostPlatform, val)) {
+                        validPlatUrl = true;
+                        status.innerHTML = `<span class="inline-flex items-center gap-1 text-[10px] text-emerald-700 font-bold"><i class="fa-solid fa-circle-check"></i> Valid</span>`;
+                    } else {
+                        status.innerHTML = `<span class="inline-flex items-center gap-1 text-[10px] text-rose-700 font-bold"><i class="fa-solid fa-circle-xmark"></i> Invalid</span>`;
+                    }
+                }
+                const ready = validPlatUrl && views > 0 && validGdrive;
+                numEl.textContent = ready ? 'Auto' : '0';
+                descEl.textContent = ready ? `Auto-ranked in Top 20 Posts (20→1 cascading pts)` : 'Select 1 platform, valid link, Views > 0 & Drive URL';
+                setSubmitBtnEnabled(ready);
+            }
+        }
+
+        function submitDutyEntry(event, catId) {
+            event.preventDefault();
+            const cat = DUTY_CATEGORIES.find(c => c.id === catId);
+
+            if (cat.mode === 'per_platform') {
+                const programme = document.getElementById('duty-programme').value.trim();
+                const date = document.getElementById('duty-date').value;
+                const notes = (document.getElementById('duty-notes')?.value || '').trim();
+                const validPlatforms = [];
+                const platformUrls = {};
+                PLATFORMS.forEach(p => {
+                    const val = (document.getElementById(`plat-url-${p}`)?.value || '').trim();
+                    if (isValidPlatformUrl(p, val)) {
+                        validPlatforms.push(p);
+                        platformUrls[p] = val;
+                    }
+                });
+                if (validPlatforms.length === 0) {
+                    showToast('Please paste at least one valid social media link.', 'warning');
+                    return;
+                }
+                const points = validPlatforms.length * cat.ptsPerPlatform;
+                entries.unshift({
+                    id: 'e-' + Date.now(),
+                    userId: currentUser.id,
+                    month: date.substring(0, 7),
+                    date,
+                    categoryId: cat.id,
+                    programme,
+                    platforms: validPlatforms,
+                    platformUrls,
+                    points,
+                    url: Object.values(platformUrls).join(' | '),
+                    notes
+                });
+                saveEntries();
+                renderFeedView();
+                showToast(`+${points} pts added for ${validPlatforms.length} valid platform link(s)!`, 'success');
+                return;
+            }
+
+            if (cat.id === 'off_day') {
+                if (selectedOffDays.length === 0) {
+                    showToast('Please click at least one date on the calendar.', 'warning');
+                    return;
+                }
+                const notes = (document.getElementById('duty-notes')?.value || '').trim();
+                const existing = getUserExistingOffDayDates(currentUser.id, selectedMonth);
+                let addedCount = 0;
+                selectedOffDays.forEach(dateStr => {
+                    if (!existing.includes(dateStr)) {
+                        entries.unshift({
+                            id: 'e-' + Date.now() + '-' + addedCount,
+                            userId: currentUser.id,
+                            month: dateStr.substring(0, 7),
+                            date: dateStr,
+                            categoryId: 'off_day',
+                            programme: `Off-Day Special Duty (${dateStr})`,
+                            platforms: [],
+                            points: 5,
+                            url: '',
+                            notes: notes || 'Off-Day calendar submission'
+                        });
+                        addedCount++;
+                    }
+                });
+                saveEntries();
+                selectedOffDays = [];
+                renderFeedView();
+                showToast(`${addedCount} Off-Day(s) logged (+${addedCount * 5} pts)!`, 'success');
+                return;
+            }
+
+            if (cat.id === 'analysis' || cat.id === 'monitoring') {
+                const topic = document.getElementById('duty-topic').value.trim();
+                const date = document.getElementById('duty-date').value;
+                const gdrive = document.getElementById('duty-gdrive').value.trim();
+                const notes = (document.getElementById('duty-notes')?.value || '').trim();
+                if (!topic || !isValidPlatformUrl('GoogleDrive', gdrive)) {
+                    showToast('Enter a valid Topic and Google Drive link.', 'warning');
+                    return;
+                }
+                entries.unshift({
+                    id: 'e-' + Date.now(),
+                    userId: currentUser.id,
+                    month: date.substring(0, 7),
+                    date,
+                    categoryId: cat.id,
+                    programme: topic,
+                    platforms: [],
+                    points: cat.flatPts,
+                    url: gdrive,
+                    notes
+                });
+                saveEntries();
+                renderFeedView();
+                showToast(`+${cat.flatPts} pts added for ${cat.shortTitle}!`, 'success');
+                return;
+            }
+
+            if (cat.id === 'programme_upload') {
+                const programme = document.getElementById('duty-programme').value.trim();
+                const date = document.getElementById('duty-date').value;
+                const yt = document.getElementById('duty-yt').value.trim();
+                const notes = (document.getElementById('duty-notes')?.value || '').trim();
+                if (!programme || !isValidPlatformUrl('YouTube', yt)) {
+                    showToast('Enter Programme Name and a valid YouTube link.', 'warning');
+                    return;
+                }
+                entries.unshift({
+                    id: 'e-' + Date.now(),
+                    userId: currentUser.id,
+                    month: date.substring(0, 7),
+                    date,
+                    categoryId: 'programme_upload',
+                    programme,
+                    platforms: ['YouTube'],
+                    points: cat.flatPts,
+                    url: yt,
+                    notes
+                });
+                saveEntries();
+                renderFeedView();
+                showToast(`+${cat.flatPts} pts added for Programme Upload!`, 'success');
+                return;
+            }
+
+            if (cat.id === 'script_writing') {
+                const programme = document.getElementById('duty-programme').value.trim();
+                const date = document.getElementById('duty-date').value;
+                const targetPlatform = document.getElementById('duty-target-platform').value;
+                const url = (document.getElementById('duty-url')?.value || '').trim();
+                const notes = (document.getElementById('duty-notes')?.value || '').trim();
+                entries.unshift({
+                    id: 'e-' + Date.now(),
+                    userId: currentUser.id,
+                    month: date.substring(0, 7),
+                    date,
+                    categoryId: 'script_writing',
+                    programme,
+                    platforms: [targetPlatform],
+                    points: cat.flatPts,
+                    url,
+                    notes
+                });
+                saveEntries();
+                renderFeedView();
+                showToast(`+${cat.flatPts} pts added for Script Writing!`, 'success');
+                return;
+            }
+
+            if (cat.id === 'top_post') {
+                const programme = (document.getElementById('duty-programme')?.value || '').trim() || `${selectedTopPostPlatform || 'Top'} Trending Post`;
+                const date = document.getElementById('duty-date').value;
+                const views = Number(document.getElementById('duty-views')?.value) || 0;
+                const gdrive = (document.getElementById('duty-top-post-gdrive')?.value || '').trim();
+                const link = selectedTopPostPlatform ? (document.getElementById(`top-post-url-${selectedTopPostPlatform}`)?.value || '').trim() : '';
+                if (!selectedTopPostPlatform || !isValidPlatformUrl(selectedTopPostPlatform, link) || views <= 0 || !isValidPlatformUrl('GoogleDrive', gdrive)) {
+                    showToast('Select 1 platform, valid post link, Views > 0, and valid Google Drive Analytics URL.', 'warning');
+                    return;
+                }
+                entries.unshift({
+                    id: 'e-' + Date.now(),
+                    userId: currentUser.id,
+                    month: date.substring(0, 7),
+                    date,
+                    categoryId: 'top_post',
+                    programme,
+                    platforms: [selectedTopPostPlatform],
+                    points: 0, // Calculated dynamically via Top 20 cascading rank
+                    views,
+                    url: link,
+                    analyticsDriveUrl: gdrive,
+                    notes: `${views.toLocaleString()} views`
+                });
+                saveEntries();
+                selectedTopPostPlatform = null;
+                renderFeedView();
+                showToast('Submitted to Top 20 Posts! Cascading rank points updated automatically.', 'success');
+            }
+        }
+
+        // ---------- VIEW 2: TEAM LEADERBOARD ----------
+        function renderLeaderboard() {
+            const ranked = getRankedMembers(selectedMonth);
+            const teamTotal = ranked.reduce((sum, m) => sum + m.monthPoints, 0);
+
+            document.getElementById('lb-month-label').textContent = getMonthLabel(selectedMonth);
+            document.getElementById('lb-team-total').textContent = `${teamTotal} pts`;
+            document.getElementById('lb-member-count').textContent = `${ranked.length} Member${ranked.length === 1 ? '' : 's'}`;
+
+            // Top 3 Podium Cards
+            const podium = document.getElementById('leaderboard-podium');
+            const top3 = ranked.slice(0, 3);
+            const podiumStyles = [
+                { badge: '🥇 #1', border: 'border-gold-400', bg: 'from-amber-50 to-white', ring: 'border-gold-500' },
+                { badge: '🥈 #2', border: 'border-slate-300', bg: 'from-slate-50 to-white', ring: 'border-slate-400' },
+                { badge: '🥉 #3', border: 'border-orange-300', bg: 'from-orange-50 to-white', ring: 'border-orange-400' }
+            ];
+
+            if (top3.length === 0) {
+                podium.innerHTML = '';
+            } else {
+                podium.innerHTML = top3.map((m, idx) => {
+                    const st = podiumStyles[idx];
+                    const topTalent = m.talents.topCategories[0]?.name || 'Getting Started';
+                    const topPlat = m.talents.topPlatforms[0]?.name || '';
+                    return `
+                        <button type="button" onclick="viewMemberProfile('${m.id}')"
+                            class="text-left bg-gradient-to-br ${st.bg} rounded-3xl p-5 border-2 ${st.border} shadow-sm hover:shadow-md transition flex flex-col items-center text-center gap-2">
+                            <span class="px-3 py-0.5 rounded-full bg-navy-900 text-gold-400 text-xs font-black">${st.badge}</span>
+                            <img src="${m.photo}" alt="${m.name}" class="w-16 h-16 rounded-full object-cover border-4 ${st.ring} shadow mt-1">
+                            <div class="min-w-0 w-full">
+                                <h4 class="font-extrabold text-slate-900 truncate">${m.name}</h4>
+                                <p class="text-[11px] font-semibold text-slate-500 truncate">${m.designation}</p>
+                            </div>
+                            <div class="text-2xl font-black text-navy-900">${m.monthPoints} <span class="text-xs font-bold text-slate-500">pts</span></div>
+                            <div class="flex flex-wrap justify-center gap-1.5 mt-1">
+                                <span class="px-2 py-0.5 rounded-full bg-blue-100 text-blue-800 text-[10px] font-bold">${topTalent}</span>
+                                ${topPlat ? `<span class="px-2 py-0.5 rounded-full bg-slate-100 text-slate-700 text-[10px] font-bold inline-flex items-center gap-1">${PLATFORM_ICONS[topPlat] || ''} ${topPlat}</span>` : ''}
+                            </div>
+                        </button>
+                    `;
+                }).join('');
+            }
+
+            // Full Ranked Lineup List
+            const list = document.getElementById('leaderboard-list');
+            if (ranked.length === 0) {
+                list.innerHTML = `<div class="p-8 text-center text-sm text-slate-400">No approved team members found.</div>`;
+                return;
+            }
+
+            list.innerHTML = ranked.map((m, idx) => {
+                const rank = idx + 1;
+                const topTalent = m.talents.topCategories[0]?.name || 'No entries yet';
+                const topPlat = m.talents.topPlatforms[0]?.name || '';
+                return `
+                    <div class="p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 hover:bg-slate-50 transition">
+                        <div class="flex items-center gap-3.5 min-w-0 flex-1">
+                            <div class="w-9 h-9 rounded-full font-black text-sm flex items-center justify-center shrink-0 ${
+                                rank === 1 ? 'bg-gold-500 text-navy-950' :
+                                rank === 2 ? 'bg-slate-300 text-slate-800' :
+                                rank === 3 ? 'bg-orange-300 text-orange-950' : 'bg-slate-100 text-slate-600'
+                            }">#${rank}</div>
+                            <img src="${m.photo}" alt="${m.name}" class="w-11 h-11 rounded-full object-cover border-2 border-white shadow shrink-0">
+                            <div class="min-w-0 flex-1">
+                                <h4 class="font-bold text-slate-900 truncate">${m.name}</h4>
+                                <p class="text-xs text-slate-500 truncate">${m.designation} • ${m.entryCount} submission(s)</p>
+                                <div class="flex flex-wrap gap-1.5 mt-1">
+                                    <span class="px-2 py-0.5 rounded-md bg-blue-50 text-blue-700 border border-blue-100 text-[10px] font-bold">
+                                        <i class="fa-solid fa-award mr-1"></i>${topTalent}
+                                    </span>
+                                    ${topPlat ? `<span class="px-2 py-0.5 rounded-md bg-slate-100 text-slate-700 border border-slate-200 text-[10px] font-bold inline-flex items-center gap-1">${PLATFORM_ICONS[topPlat] || ''} ${topPlat}</span>` : ''}
+                                    <span class="px-2 py-0.5 rounded-md bg-purple-50 text-purple-700 border border-purple-100 text-[10px] font-bold">
+                                        <i class="fa-regular fa-calendar-check mr-1"></i>${m.offDaysCount} Off-Day${m.offDaysCount === 1 ? '' : 's'}
+                                    </span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="flex items-center justify-between sm:justify-end gap-3 shrink-0">
+                            <div class="text-right">
+                                <p class="text-lg font-black text-navy-900 leading-none">${m.monthPoints}</p>
+                                <p class="text-[10px] font-bold text-slate-400 uppercase">Points</p>
+                            </div>
+                            <button type="button" onclick="viewMemberProfile('${m.id}')" class="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-navy-900 text-slate-700 hover:text-white text-xs font-bold transition">
+                                View Profile
+                            </button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // ---------- VIEW 2B: TOP 20 POSTS (CASCADING 20→1 PTS) ----------
+        function setTop20Filter(platform) {
+            top20PlatformFilter = platform;
+            renderTop20View();
+        }
+
+        function renderTop20View() {
+            document.getElementById('top20-month-label').textContent = getMonthLabel(selectedMonth);
+            const allRanked = getTop20RankedPosts(selectedMonth, 'All');
+            const filtered = getTop20RankedPosts(selectedMonth, top20PlatformFilter);
+            document.getElementById('top20-count-label').textContent = `${Math.min(filtered.length, 20)} / ${filtered.length} Posts`;
+
+            // Filter Pills
+            const filterOptions = ['All', ...PLATFORMS];
+            document.getElementById('top20-filter-pills').innerHTML = filterOptions.map(p => {
+                const active = top20PlatformFilter === p;
+                return `
+                    <button type="button" onclick="setTop20Filter('${p}')"
+                        class="px-4 py-2 rounded-xl text-xs font-bold border transition flex items-center gap-1.5 ${
+                            active
+                                ? 'bg-navy-900 border-navy-900 text-gold-400 shadow'
+                                : 'bg-white border-slate-200 text-slate-700 hover:border-blue-400'
+                        }">
+                        ${p !== 'All' ? PLATFORM_ICONS[p] : '<i class="fa-solid fa-layer-group"></i>'}
+                        <span>${p === 'All' ? 'All Platforms' : p}</span>
+                    </button>
+                `;
+            }).join('');
+
+            // #1 Trending Post Hero Card
+            const hero = document.getElementById('top20-hero-card');
+            if (filtered.length > 0) {
+                const top = filtered[0];
+                const plat = (top.platforms || [])[0] || 'Social Media';
+                const memberName = top.member ? top.member.name : 'Unknown Member';
+                const memberPhoto = top.member ? top.member.photo : 'https://placehold.co/150x150/0f172a/f59e0b?text=SLRC';
+                const overallRank = allRanked.find(x => x.id === top.id)?.rank || top.rank;
+                const cascadingPts = overallRank <= 20 ? Math.max(0, 21 - overallRank) : 0;
+
+                hero.innerHTML = `
+                    <div class="bg-gradient-to-br from-amber-50 via-white to-orange-50 rounded-3xl p-6 border-2 border-amber-400 shadow-lg flex flex-col md:flex-row items-center gap-6">
+                        <div class="relative shrink-0">
+                            <img src="${memberPhoto}" alt="${memberName}" class="w-24 h-24 rounded-full object-cover border-4 border-amber-400 shadow-md">
+                            <span class="absolute -bottom-2 -right-2 px-2.5 py-0.5 rounded-full bg-navy-900 text-gold-400 text-[10px] font-black shadow">🥇 #1 TRENDING</span>
+                        </div>
+                        <div class="flex-1 text-center md:text-left min-w-0">
+                            <div class="flex flex-wrap items-center justify-center md:justify-start gap-2 mb-1">
+                                <span class="px-2.5 py-0.5 rounded-full bg-white border border-slate-200 text-xs font-bold inline-flex items-center gap-1.5">
+                                    ${PLATFORM_ICONS[plat] || ''} ${plat}
+                                </span>
+                                <span class="text-xs font-semibold text-slate-500">${top.date}</span>
+                            </div>
+                            <h3 class="text-xl font-extrabold text-slate-900 truncate">${top.programme}</h3>
+                            <p class="text-sm font-bold text-blue-700 mt-0.5">Posted by ${memberName}</p>
+                            <div class="flex flex-wrap justify-center md:justify-start gap-2 mt-3">
+                                ${top.url ? `<a href="${top.url}" target="_blank" class="px-3.5 py-1.5 rounded-xl bg-navy-900 hover:bg-blue-700 text-white text-xs font-bold transition inline-flex items-center gap-1.5"><i class="fa-solid fa-arrow-up-right-from-square"></i> View Post</a>` : ''}
+                                ${top.analyticsDriveUrl ? `<a href="${top.analyticsDriveUrl}" target="_blank" class="px-3.5 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition inline-flex items-center gap-1.5"><i class="fa-brands fa-google-drive"></i> Analytics Report</a>` : ''}
+                            </div>
+                        </div>
+                        <div class="flex gap-3 shrink-0">
+                            <div class="text-center px-5 py-3 rounded-2xl bg-orange-600 text-white shadow">
+                                <p class="text-[10px] font-bold uppercase opacity-90">Total Views</p>
+                                <p class="text-2xl font-black">${(Number(top.views) || 0).toLocaleString()}</p>
+                            </div>
+                            <div class="text-center px-5 py-3 rounded-2xl bg-navy-900 text-gold-400 shadow">
+                                <p class="text-[10px] font-bold uppercase">Cascading</p>
+                                <p class="text-2xl font-black">+${cascadingPts}</p>
+                                <p class="text-[10px] text-slate-300">pts</p>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            } else {
+                hero.innerHTML = `<div class="bg-white rounded-3xl p-8 text-center text-sm text-slate-400 border border-slate-200">No Top Posts logged for this filter in ${getMonthLabel(selectedMonth)}.</div>`;
+            }
+
+            // Full Ranked Top 20 List
+            const list = document.getElementById('top20-list');
+            const displayPosts = filtered.slice(0, 20);
+            if (displayPosts.length === 0) {
+                list.innerHTML = `<div class="p-8 text-center text-sm text-slate-400">Submit posts via Category 10 (Last 2 Weeks Top Post) to populate the Top 20 rankings.</div>`;
+                return;
+            }
+
+            list.innerHTML = displayPosts.map(post => {
+                const plat = (post.platforms || [])[0] || 'General';
+                const memberName = post.member ? post.member.name : 'Unknown';
+                const memberPhoto = post.member ? post.member.photo : 'https://placehold.co/100x100/0f172a/f59e0b?text=U';
+                const overallRank = allRanked.find(x => x.id === post.id)?.rank || post.rank;
+                const cascadingPts = overallRank <= 20 ? Math.max(0, 21 - overallRank) : 0;
+
+                return `
+                    <div class="p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center gap-4 hover:bg-slate-50 transition">
+                        <div class="flex items-center gap-3.5 flex-1 min-w-0">
+                            <div class="w-9 h-9 rounded-full font-black text-sm flex items-center justify-center shrink-0 ${
+                                post.rank === 1 ? 'bg-gold-500 text-navy-950' :
+                                post.rank === 2 ? 'bg-slate-300 text-slate-800' :
+                                post.rank === 3 ? 'bg-orange-300 text-orange-950' : 'bg-slate-100 text-slate-600'
+                            }">#${post.rank}</div>
+                            <img src="${memberPhoto}" alt="${memberName}" class="w-11 h-11 rounded-full object-cover border-2 border-white shadow shrink-0">
+                            <div class="min-w-0 flex-1">
+                                <div class="flex items-center gap-2 flex-wrap">
+                                    <h4 class="font-bold text-slate-900 truncate">${post.programme}</h4>
+                                    <span class="px-2 py-0.5 rounded-md bg-slate-100 border border-slate-200 text-[10px] font-bold inline-flex items-center gap-1">${PLATFORM_ICONS[plat] || ''} ${plat}</span>
+                                </div>
+                                <p class="text-xs text-slate-500">${memberName} • ${post.date}</p>
+                            </div>
+                        </div>
+
+                        <div class="flex flex-wrap items-center justify-between sm:justify-end gap-2.5 shrink-0">
+                            <div class="text-right mr-1">
+                                <p class="text-sm font-black text-orange-600 leading-none">${(Number(post.views) || 0).toLocaleString()}</p>
+                                <p class="text-[9px] font-bold text-slate-400 uppercase">Views</p>
+                            </div>
+                            ${post.url ? `<a href="${post.url}" target="_blank" title="Open Post" class="px-2.5 py-1.5 rounded-xl bg-slate-100 hover:bg-blue-600 text-slate-700 hover:text-white text-[11px] font-bold transition"><i class="fa-solid fa-link"></i> Post</a>` : ''}
+                            ${post.analyticsDriveUrl ? `<a href="${post.analyticsDriveUrl}" target="_blank" title="Open Analytics Report" class="px-2.5 py-1.5 rounded-xl bg-emerald-100 hover:bg-emerald-600 text-emerald-800 hover:text-white text-[11px] font-bold transition"><i class="fa-brands fa-google-drive"></i> Report</a>` : ''}
+                            <span class="px-3 py-1 rounded-full bg-navy-900 text-gold-400 text-xs font-black">+${cascadingPts} pts</span>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // ---------- VIEW 3: MEMBER PROFILE & TALENTS ----------
+        function viewMemberProfile(userId) {
+            const member = users.find(u => u.id === userId) || currentUser;
+            // Ensure profile view is visible
+            document.querySelectorAll('.app-view').forEach(v => v.classList.add('hidden'));
+            document.getElementById('view-profile').classList.remove('hidden');
+
+            const backBtn = document.getElementById('back-to-my-profile-btn');
+            if (member.id !== currentUser.id) backBtn.classList.remove('hidden');
+            else backBtn.classList.add('hidden');
+
+            const mEntries = getUserMonthEntries(member.id, selectedMonth);
+            const mPoints = getUserMonthPoints(member.id, selectedMonth);
+            const allTimePoints = entries.filter(e => e.userId === member.id).reduce((s, e) => s + getEntryEffectivePoints(e, e.month), 0);
+            const talents = getMemberTalents(member.id, selectedMonth);
+            const waNum = (member.whatsapp || '').replace(/[^0-9]/g, '');
+
+            const content = document.getElementById('profile-content');
+            content.innerHTML = `
+                <!-- Profile Hero Card -->
+                <div class="bg-white rounded-3xl p-6 shadow-sm border border-slate-200 flex flex-col md:flex-row items-center md:items-start gap-6">
+                    <img src="${member.photo}" alt="${member.name}" class="w-24 h-24 rounded-3xl object-cover border-4 border-gold-400 shadow-lg shrink-0">
+                    <div class="flex-1 text-center md:text-left">
+                        <h3 class="text-2xl font-extrabold text-slate-900">${member.name}</h3>
+                        <p class="text-sm font-semibold text-blue-600">${member.designation}</p>
+                        <div class="flex flex-wrap justify-center md:justify-start gap-3 mt-3 text-xs text-slate-600">
+                            <span><i class="fa-solid fa-envelope mr-1 text-slate-400"></i>${member.email}</span>
+                            <span><i class="fa-brands fa-whatsapp mr-1 text-emerald-500"></i>${member.whatsapp}</span>
+                        </div>
+                        <div class="flex flex-wrap justify-center md:justify-start gap-2 mt-4">
+                            ${waNum ? `<a href="https://wa.me/${waNum}" target="_blank" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition"><i class="fa-brands fa-whatsapp mr-1"></i>Message on WhatsApp</a>` : ''}
+                        </div>
+                    </div>
+                    <div class="flex gap-3 shrink-0">
+                        <div class="text-center px-5 py-3 rounded-2xl bg-navy-900 text-white">
+                            <p class="text-[10px] font-bold text-gold-400 uppercase">${getMonthLabel(selectedMonth)}</p>
+                            <p class="text-2xl font-black">${mPoints}</p>
+                            <p class="text-[10px] text-slate-300">Points</p>
+                        </div>
+                        <div class="text-center px-5 py-3 rounded-2xl bg-purple-100 text-purple-900 border border-purple-200">
+                            <p class="text-[10px] font-bold text-purple-600 uppercase">Off-Days</p>
+                            <p class="text-2xl font-black">${getUserOffDaysCount(member.id, selectedMonth)}</p>
+                            <p class="text-[10px] text-purple-700">Worked</p>
+                        </div>
+                        <div class="text-center px-5 py-3 rounded-2xl bg-slate-100 text-slate-900 border border-slate-200">
+                            <p class="text-[10px] font-bold text-slate-500 uppercase">All-Time</p>
+                            <p class="text-2xl font-black">${allTimePoints}</p>
+                            <p class="text-[10px] text-slate-500">Points</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Most Talented Areas & Chart -->
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                    <div class="lg:col-span-5 bg-white rounded-3xl p-6 shadow-sm border border-slate-200">
+                        <h4 class="font-bold text-slate-900 mb-4"><i class="fa-solid fa-award text-gold-500 mr-2"></i>Top Most Talented Areas</h4>
+                        <div class="space-y-3">
+                            ${talents.topCategories.length > 0 ? talents.topCategories.slice(0, 3).map((t, idx) => `
+                                <div class="flex items-center justify-between p-3 rounded-2xl bg-blue-50/70 border border-blue-100">
+                                    <div class="flex items-center gap-3">
+                                        <span class="w-7 h-7 rounded-full bg-blue-600 text-white text-xs font-bold flex items-center justify-center">#${idx + 1}</span>
+                                        <span class="text-sm font-bold text-slate-800">${t.name}</span>
+                                    </div>
+                                    <span class="text-xs font-black text-blue-700">${t.pts} pts</span>
+                                </div>
+                            `).join('') : `<p class="text-sm text-slate-400">No duty submissions yet for this month.</p>`}
+                        </div>
+
+                        <h4 class="font-bold text-slate-900 mt-6 mb-3"><i class="fa-solid fa-share-nodes text-blue-500 mr-2"></i>Top Social Platforms</h4>
+                        <div class="flex flex-wrap gap-2">
+                            ${talents.topPlatforms.length > 0 ? talents.topPlatforms.map(p => `
+                                <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-100 text-slate-800 text-xs font-bold border border-slate-200">
+                                    ${PLATFORM_ICONS[p.name]} ${p.name} (${p.count})
+                                </span>
+                            `).join('') : `<p class="text-xs text-slate-400">No platform posts logged yet.</p>`}
+                        </div>
+                    </div>
+
+                    <div class="lg:col-span-7 bg-white rounded-3xl p-6 shadow-sm border border-slate-200">
+                        <h4 class="font-bold text-slate-900 mb-4"><i class="fa-solid fa-chart-column text-emerald-500 mr-2"></i>Platform Activity Breakdown</h4>
+                        <div class="h-64 relative">
+                            <canvas id="profile-platform-chart"></canvas>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Monthly Submissions Table -->
+                <div class="bg-white rounded-3xl shadow-sm border border-slate-200 overflow-hidden">
+                    <div class="p-5 border-b border-slate-100 font-bold text-slate-900">
+                        <i class="fa-solid fa-clock-rotate-left text-slate-400 mr-2"></i>Duty Submissions (${getMonthLabel(selectedMonth)})
+                    </div>
+                    <div class="divide-y divide-slate-100">
+                        ${mEntries.length > 0 ? mEntries.map(e => {
+                            const cat = DUTY_CATEGORIES.find(c => c.id === e.categoryId);
+                            const pts = getEntryEffectivePoints(e, selectedMonth);
+                            const isOffDay = e.categoryId === 'off_day' && member.id === currentUser.id;
+                            return `
+                                <div class="p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-2 hover:bg-slate-50">
+                                    <div>
+                                        <p class="text-sm font-bold text-slate-900">${e.programme} <span class="text-xs font-semibold text-blue-600 ml-1">(${cat ? cat.shortTitle : e.categoryId})</span></p>
+                                        <p class="text-xs text-slate-500">${e.date} • ${(e.platforms || []).join(', ') || 'General'} ${e.notes ? '• ' + e.notes : ''}</p>
+                                    </div>
+                                    <div class="flex items-center gap-2 self-start sm:self-center">
+                                        ${isOffDay ? `<button type="button" onclick="openOffDayEditModal('${e.id}')" class="px-2.5 py-1 rounded-lg bg-purple-100 hover:bg-purple-600 text-purple-700 hover:text-white text-[10px] font-bold transition"><i class="fa-solid fa-pen mr-1"></i>Edit Day</button>` : ''}
+                                        <span class="px-3 py-1 rounded-full bg-amber-100 text-amber-800 text-xs font-black">+${pts} pts</span>
+                                    </div>
+                                </div>
+                            `;
+                        }).join('') : `<div class="p-8 text-center text-sm text-slate-400">No submissions recorded for this month.</div>`}
+                    </div>
+                </div>
+            `;
+
+            // Render Chart.js Bar Chart
+            setTimeout(() => {
+                const ctx = document.getElementById('profile-platform-chart');
+                if (!ctx) return;
+                if (profileChartInstance) profileChartInstance.destroy();
+                profileChartInstance = new Chart(ctx, {
+                    type: 'bar',
+                    data: {
+                        labels: PLATFORMS,
+                        datasets: [{
+                            label: 'Posts / Contributions',
+                            data: PLATFORMS.map(p => talents.platScores[p] || 0),
+                            backgroundColor: ['#2563eb', '#dc2626', '#db2777', '#0f172a'],
+                            borderRadius: 10
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: { legend: { display: false } },
+                        scales: { y: { beginAtZero: true, ticks: { stepSize: 1 } } }
+                    }
+                });
+            }, 50);
+        }
+
+        // ---------- VIEW 4: EXCEL & WORD MONTHLY BACKUP ----------
+        function exportMonthlyExcel() {
+            const ranked = getRankedMembers(selectedMonth);
+            const mEntries = entries.filter(e => e.month === selectedMonth);
+
+            // Sheet 1: Leaderboard Summary
+            const summaryRows = ranked.map((m, idx) => ({
+                Rank: idx + 1,
+                Name: m.name,
+                Designation: m.designation,
+                Gmail: m.email,
+                WhatsApp: m.whatsapp,
+                Total_Points: m.monthPoints,
+                Off_Days_Worked: m.offDaysCount,
+                Entries_Count: m.entryCount,
+                Top_Talent_Area: m.talents.topCategories[0]?.name || 'N/A',
+                Top_Platform: m.talents.topPlatforms[0]?.name || 'N/A'
+            }));
+
+            // Sheet 2: Platform Breakdown
+            const platformRows = ranked.map(m => ({
+                Member: m.name,
+                Facebook: m.talents.platScores.Facebook || 0,
+                YouTube: m.talents.platScores.YouTube || 0,
+                Instagram: m.talents.platScores.Instagram || 0,
+                TikTok: m.talents.platScores.TikTok || 0
+            }));
+
+            // Sheet 3: All Duty Entries
+            const entryRows = mEntries.map(e => {
+                const u = users.find(usr => usr.id === e.userId);
+                const c = DUTY_CATEGORIES.find(cat => cat.id === e.categoryId);
+                return {
+                    Date: e.date,
+                    Member: u ? u.name : e.userId,
+                    Category: c ? c.shortTitle : e.categoryId,
+                    Programme: e.programme,
+                    Platforms: (e.platforms || []).join(', '),
+                    Views: e.views || '',
+                    Points: getEntryEffectivePoints(e, selectedMonth),
+                    URL: e.url || '',
+                    Analytics_Drive_URL: e.analyticsDriveUrl || '',
+                    Notes: e.notes || ''
+                };
+            });
+
+            // Sheet 4: Top 20 Posts (Cascading 20→1 pts)
+            const top20Rows = getTop20RankedPosts(selectedMonth, 'All').slice(0, 20).map(p => ({
+                Rank: p.rank,
+                Member: p.member ? p.member.name : p.userId,
+                Platform: (p.platforms || []).join(', '),
+                Post_Title: p.programme,
+                Views: Number(p.views) || 0,
+                Cascading_Points: p.cascadingPoints,
+                Post_URL: p.url || '',
+                Analytics_Drive_URL: p.analyticsDriveUrl || ''
+            }));
+
+            const wb = XLSX.utils.book_new();
+            XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(summaryRows), 'Leaderboard Summary');
+            XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(platformRows), 'Platform Breakdown');
+            XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(entryRows), 'All Duty Entries');
+            XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(top20Rows), 'Top 20 Posts');
+
+            const fileName = `SLRC_Duty_Report_${selectedMonth}.xlsx`;
+            XLSX.writeFile(wb, fileName);
+            showToast(`Downloaded ${fileName} successfully!`, 'success');
+        }
+
+        function exportMonthlyWord() {
+            const ranked = getRankedMembers(selectedMonth);
+            const label = getMonthLabel(selectedMonth);
+
+            const rowsHtml = ranked.map((m, i) => `
+                <tr>
+                    <td style="border:1px solid #cbd5e1;padding:8px;text-align:center;"><strong>#${i + 1}</strong></td>
+                    <td style="border:1px solid #cbd5e1;padding:8px;">${m.name}<br><small style="color:#64748b;">${m.designation}</small></td>
+                    <td style="border:1px solid #cbd5e1;padding:8px;">${m.email}<br>${m.whatsapp}</td>
+                    <td style="border:1px solid #cbd5e1;padding:8px;text-align:center;"><strong>${m.monthPoints}</strong></td>
+                    <td style="border:1px solid #cbd5e1;padding:8px;text-align:center;">${m.offDaysCount}</td>
+                    <td style="border:1px solid #cbd5e1;padding:8px;">${m.talents.topCategories[0]?.name || '-'} / ${m.talents.topPlatforms[0]?.name || '-'}</td>
+                </tr>
+            `).join('');
+
+            const docHtml = `
+                <html xmlns:o='urn:schemas-microsoft-com:office:office' xmlns:w='urn:schemas-microsoft-com:office:word' xmlns='http://www.w3.org/TR/REC-html40'>
+                <head><meta charset='utf-8'><title>SLRC Monthly Duty Report - ${label}</title></head>
+                <body style="font-family: Arial, sans-serif; color:#0f172a;">
+                    <h1 style="color:#0f172a;margin-bottom:4px;">SLRC Social Media Team - Duty Rating Report</h1>
+                    <h3 style="color:#2563eb;margin-top:0;">Monthly Performance Summary: ${label}</h3>
+                    <p>Generated automatically by the SLRC Social Media Team Performance Point System (Based on Board Proposal).</p>
+                    <table style="width:100%;border-collapse:collapse;margin-top:16px;">
+                        <thead>
+                            <tr style="background:#0f172a;color:#ffffff;">
+                                <th style="border:1px solid #0f172a;padding:8px;">Rank</th>
+                                <th style="border:1px solid #0f172a;padding:8px;">Member Name</th>
+                                <th style="border:1px solid #0f172a;padding:8px;">Contact</th>
+                                <th style="border:1px solid #0f172a;padding:8px;">Points</th>
+                                <th style="border:1px solid #0f172a;padding:8px;">Off-Days</th>
+                                <th style="border:1px solid #0f172a;padding:8px;">Top Talented Area</th>
+                            </tr>
+                        </thead>
+                        <tbody>${rowsHtml}</tbody>
+                    </table>
+                    <p style="margin-top:24px;font-size:12px;color:#64748b;">Backup archive recommended for Google Drive monthly folder.</p>
+                </body>
+                </html>
+            `;
+
+            const blob = new Blob(['\ufeff', docHtml], { type: 'application/msword' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `SLRC_Duty_Report_${selectedMonth}.doc`;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+            showToast(`Downloaded SLRC_Duty_Report_${selectedMonth}.doc!`, 'success');
+        }
+
+        function saveDriveFolderUrl() {
+            const url = document.getElementById('drive-folder-input').value.trim();
+            if (!url) return;
+            settings.driveFolderUrl = url;
+            saveSettings();
+            showToast('Google Drive backup folder link saved!', 'success');
+        }
+
+        function openDriveFolder() {
+            window.open(settings.driveFolderUrl || 'https://drive.google.com', '_blank');
+        }
+
+        // ---------- VIEW 5: SUPER USER ADMIN PANEL ----------
+        function updatePendingBadge() {
+            const count = users.filter(u => u.status === 'pending').length;
+            const badge = document.getElementById('pending-count-badge');
+            if (count > 0) {
+                badge.textContent = count;
+                badge.classList.remove('hidden');
+            } else {
+                badge.classList.add('hidden');
+            }
+        }
+
+        function renderAdminPanel() {
+            const pendingUsers = users.filter(u => u.status === 'pending');
+            document.getElementById('admin-pending-count').textContent = `${pendingUsers.length} Pending`;
+            const pendingList = document.getElementById('admin-pending-list');
+
+            if (pendingUsers.length === 0) {
+                pendingList.innerHTML = `<div class="p-6 text-center text-sm text-slate-400">No pending member approvals at this time.</div>`;
+            } else {
+                pendingList.innerHTML = pendingUsers.map(u => `
+                    <div class="p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                        <div class="flex items-center gap-3.5">
+                            <img src="${u.photo}" alt="${u.name}" class="w-12 h-12 rounded-full object-cover border-2 border-amber-300 shadow">
+                            <div>
+                                <h4 class="font-bold text-slate-900">${u.name}</h4>
+                                <p class="text-xs text-slate-500">${u.designation} • ${u.email} • ${u.whatsapp}</p>
+                            </div>
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <button onclick="approveMember('${u.id}')" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition">
+                                <i class="fa-solid fa-check mr-1"></i> Approve
+                            </button>
+                            <button onclick="rejectMember('${u.id}')" class="px-4 py-2 rounded-xl bg-rose-100 hover:bg-rose-600 text-rose-700 hover:text-white text-xs font-bold transition">
+                                <i class="fa-solid fa-xmark mr-1"></i> Reject
+                            </button>
+                        </div>
+                    </div>
+                `).join('');
+            }
+
+            // Duty Entries Table
+            const mEntries = entries.filter(e => e.month === selectedMonth);
+            document.getElementById('admin-entries-count').textContent = `${mEntries.length} Entries (${getMonthLabel(selectedMonth)})`;
+            const tbody = document.getElementById('admin-entries-table');
+            tbody.innerHTML = mEntries.map(e => {
+                const u = users.find(usr => usr.id === e.userId);
+                const c = DUTY_CATEGORIES.find(cat => cat.id === e.categoryId);
+                const offDaysBadge = e.categoryId === 'off_day' ? `<span class="ml-1 px-1.5 py-0.5 rounded bg-purple-100 text-purple-800 text-[9px] font-bold">Off-Day (${getUserOffDaysCount(e.userId, selectedMonth)} total)</span>` : '';
+                return `
+                    <tr class="hover:bg-slate-50">
+                        <td class="p-3.5 whitespace-nowrap">${e.date}</td>
+                        <td class="p-3.5 font-bold text-slate-800">${u ? u.name : 'Unknown'}</td>
+                        <td class="p-3.5">${c ? c.shortTitle : e.categoryId}${offDaysBadge}</td>
+                        <td class="p-3.5 max-w-xs truncate" title="${e.notes || ''}">${e.programme}</td>
+                        <td class="p-3.5">${(e.platforms || []).join(', ') || '-'}</td>
+                        <td class="p-3.5 text-right font-black text-blue-600">${getEntryEffectivePoints(e, selectedMonth)}</td>
+                        <td class="p-3.5 text-center">
+                            <button onclick="deleteEntry('${e.id}')" class="p-1.5 rounded-lg text-rose-600 hover:bg-rose-100 transition" title="Delete Entry">
+                                <i class="fa-solid fa-trash-can"></i>
+                            </button>
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        function approveMember(userId) {
+            const user = users.find(u => u.id === userId);
+            if (!user) return;
+            user.status = 'approved';
+            saveUsers();
+            updatePendingBadge();
+            renderAdminPanel();
+            showToast(`${user.name} has been approved!`, 'success');
+        }
+
+        function rejectMember(userId) {
+            const user = users.find(u => u.id === userId);
+            if (!user) return;
+            user.status = 'rejected';
+            saveUsers();
+            updatePendingBadge();
+            renderAdminPanel();
+            showToast(`${user.name} was rejected.`, 'warning');
+        }
+
+        function deleteEntry(entryId) {
+            entries = entries.filter(e => e.id !== entryId);
+            saveEntries();
+            renderAdminPanel();
+            showToast('Entry removed and points recalculated.', 'info');
+        }
+
+        // ---------- BOOTSTRAP ON LOAD ----------
+        window.onload = function() {
+            initData();
+            const savedSessionId = localStorage.getItem(STORAGE_KEY_SESSION);
+            if (savedSessionId) {
+                const found = users.find(u => u.id === savedSessionId && u.status === 'approved');
+                if (found) {
+                    currentUser = found;
+                    enterApp();
+                }
+            }
+        };
+    </script>
+</body>
+</html>
