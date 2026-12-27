@@ -213,6 +213,129 @@
         </div>
     </div>
 
+    <!-- Self-Service Photo & Password Modal (Super User & Members) -->
+    <div id="my-account-modal" class="hidden fixed inset-0 z-[9996] modal-backdrop flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl shadow-2xl max-w-md w-full p-6 fade-in border border-slate-200 max-h-[90vh] overflow-y-auto">
+            <div class="flex items-center justify-between mb-4">
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-xl bg-indigo-100 text-indigo-600 flex items-center justify-center">
+                        <i class="fa-solid fa-user-gear text-lg"></i>
+                    </div>
+                    <div>
+                        <h3 class="text-lg font-bold text-slate-900">Change Photo & Password</h3>
+                        <p class="text-xs text-slate-500">Update your profile picture or account password</p>
+                    </div>
+                </div>
+                <button type="button" onclick="closeMyAccountModal()" class="text-slate-400 hover:text-slate-700 p-1">
+                    <i class="fa-solid fa-xmark text-xl"></i>
+                </button>
+            </div>
+            <form onsubmit="saveMyAccountChanges(event)" class="space-y-4">
+                <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200 flex items-center gap-4">
+                    <img id="acc-photo-preview" src="https://placehold.co/100x100/0f172a/f59e0b?text=Photo" alt="Preview" class="w-16 h-16 rounded-full object-cover border-2 border-white shadow shrink-0">
+                    <div class="flex-1 min-w-0">
+                        <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Upload New Photo</label>
+                        <input type="file" id="acc-photo-file" accept="image/*" onchange="previewMyAccountPhoto(event)" class="block w-full text-xs text-slate-500 file:mr-2 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-indigo-50 file:text-indigo-700 hover:file:bg-indigo-100">
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Or Paste Photo URL</label>
+                    <input type="url" id="acc-photo-url" oninput="previewMyAccountPhotoUrl(this.value)" placeholder="https://..." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm outline-none focus:ring-2 focus:ring-indigo-500">
+                </div>
+                <div class="pt-3 border-t border-slate-100 space-y-3">
+                    <p class="text-[11px] font-bold text-slate-500 uppercase tracking-wider">Change Password (Optional)</p>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Current Password</label>
+                        <input type="password" id="acc-old-pass" placeholder="Enter current password to verify" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm outline-none focus:ring-2 focus:ring-indigo-500">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 uppercase mb-1">New Password</label>
+                        <input type="password" id="acc-new-pass" placeholder="Leave blank to keep current password" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm outline-none focus:ring-2 focus:ring-indigo-500">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Confirm New Password</label>
+                        <input type="password" id="acc-confirm-pass" placeholder="Re-enter new password" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm outline-none focus:ring-2 focus:ring-indigo-500">
+                    </div>
+                </div>
+                <div class="flex justify-end gap-2 pt-3 border-t border-slate-100">
+                    <button type="button" onclick="closeMyAccountModal()" class="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition">Cancel</button>
+                    <button type="submit" class="px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold transition shadow">
+                        <i class="fa-solid fa-floppy-disk mr-1"></i> Save Changes
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Bulk / Slot-Based Assigned Duty Feed Modal -->
+    <div id="slot-feed-modal" class="hidden fixed inset-0 z-[9997] modal-backdrop flex items-center justify-center p-3 sm:p-4">
+        <div class="bg-white rounded-3xl shadow-2xl max-w-4xl w-full max-h-[92vh] flex flex-col overflow-hidden border border-slate-200 fade-in">
+            <div class="bg-navy-900 text-white p-5 sm:p-6 flex items-start justify-between gap-4 shrink-0">
+                <div class="min-w-0">
+                    <p id="slot-modal-subtitle" class="text-[11px] font-bold text-gold-400 uppercase tracking-widest mb-1">Assigned Programme Duty</p>
+                    <h3 id="slot-modal-title" class="text-xl sm:text-2xl font-extrabold truncate">Feed Programme Posts</h3>
+                    <p id="slot-modal-meta" class="text-xs text-slate-300 mt-1"></p>
+                </div>
+                <div class="flex items-center gap-3 shrink-0">
+                    <span id="slot-modal-progress-badge" class="px-3 py-1.5 rounded-full bg-amber-500/20 text-amber-300 border border-amber-400/30 text-xs font-black">0 / 7</span>
+                    <button type="button" onclick="closeSlotFeedModal()" class="w-9 h-9 rounded-xl bg-white/10 hover:bg-white/20 text-white flex items-center justify-center transition">
+                        <i class="fa-solid fa-xmark text-lg"></i>
+                    </button>
+                </div>
+            </div>
+            <div id="slot-modal-body" class="flex-1 overflow-y-auto p-4 sm:p-6 space-y-4 bg-slate-50">
+                <!-- Dynamically generated numbered slots -->
+            </div>
+            <div class="p-4 sm:p-5 bg-white border-t border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3 shrink-0">
+                <p id="slot-modal-footer-info" class="text-xs font-semibold text-slate-500">Fill one or more slots below and submit individually or all at once.</p>
+                <div class="flex items-center gap-2 justify-end">
+                    <button type="button" onclick="closeSlotFeedModal()" class="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition">Close</button>
+                    <button type="button" onclick="submitAllFilledSlots()" class="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition shadow flex items-center gap-1.5">
+                        <i class="fa-solid fa-check-double"></i> Submit All Filled Slots
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Edit Duty Submission Modal (Monthly Duty History) -->
+    <div id="edit-entry-modal" class="hidden fixed inset-0 z-[9998] modal-backdrop flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl shadow-2xl max-w-2xl w-full max-h-[90vh] flex flex-col overflow-hidden border border-slate-200 fade-in">
+            <div class="bg-navy-900 text-white p-5 flex items-center justify-between shrink-0">
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-xl bg-blue-500/20 text-blue-300 flex items-center justify-center">
+                        <i class="fa-solid fa-pen-to-square text-lg"></i>
+                    </div>
+                    <div>
+                        <h3 class="text-lg font-bold">Edit Duty Submission</h3>
+                        <p id="edit-entry-subtitle" class="text-xs text-slate-300">Update links, programme name, date, or notes</p>
+                    </div>
+                </div>
+                <button type="button" onclick="closeEditEntryModal()" class="text-slate-400 hover:text-white p-1">
+                    <i class="fa-solid fa-xmark text-xl"></i>
+                </button>
+            </div>
+            <form onsubmit="saveEditedDutyEntry(event)" class="flex-1 overflow-y-auto p-5 space-y-4">
+                <input type="hidden" id="edit-entry-id">
+                <div id="edit-entry-fields" class="space-y-4">
+                    <!-- Dynamic category-specific fields -->
+                </div>
+                <div class="pt-4 border-t border-slate-200 flex items-center justify-between gap-3">
+                    <div class="flex items-center gap-2.5">
+                        <span id="edit-entry-live-pts" class="px-3 py-1 rounded-full bg-blue-100 text-blue-800 text-xs font-black">0 pts</span>
+                        <span id="edit-entry-live-desc" class="text-xs text-slate-500">Live score</span>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <button type="button" onclick="closeEditEntryModal()" class="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition">Cancel</button>
+                        <button type="submit" id="edit-entry-save-btn" class="px-5 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold transition shadow flex items-center gap-1.5">
+                            <i class="fa-solid fa-floppy-disk"></i> Save Changes
+                        </button>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+
     <!-- ================= AUTHENTICATION SCREEN ================= -->
     <div id="auth-screen" class="min-h-screen bg-gradient-to-br from-navy-950 via-navy-900 to-blue-950 flex items-center justify-center p-4 sm:p-6">
         <div class="w-full max-w-5xl grid grid-cols-1 lg:grid-cols-12 bg-white rounded-3xl shadow-2xl overflow-hidden border border-slate-800/20">
@@ -471,6 +594,9 @@
                         <p id="sidebar-user-role" class="text-[11px] text-slate-400 truncate">Designation</p>
                     </div>
                 </div>
+                <button type="button" onclick="openMyAccountModal()" class="w-full py-2 mb-2 rounded-xl bg-indigo-600/30 hover:bg-indigo-600 text-indigo-100 hover:text-white border border-indigo-400/30 text-xs font-bold transition flex items-center justify-center gap-2">
+                    <i class="fa-solid fa-user-gear"></i> Change Photo / Password
+                </button>
                 <button type="button" onclick="handleLogout()" class="w-full py-2 rounded-xl bg-white/10 hover:bg-rose-600 text-white text-xs font-bold transition flex items-center justify-center gap-2">
                     <i class="fa-solid fa-right-from-bracket"></i> Sign Out
                 </button>
@@ -844,9 +970,14 @@
                             <h2 class="text-2xl font-extrabold text-slate-900">Super User Admin Panel</h2>
                             <p class="text-sm text-slate-500">Approve or reject new member registrations, manage team members, and audit duty submissions.</p>
                         </div>
-                        <span class="px-3 py-1.5 rounded-full bg-rose-100 text-rose-700 text-xs font-bold uppercase tracking-wider self-start">
-                            <i class="fa-solid fa-shield-halved mr-1"></i> Admin Access Only
-                        </span>
+                        <div class="flex flex-wrap items-center gap-2 self-start">
+                            <button type="button" onclick="openMyAccountModal()" class="px-3.5 py-1.5 rounded-full bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold transition shadow flex items-center gap-1.5">
+                                <i class="fa-solid fa-user-gear"></i> My Photo / Password
+                            </button>
+                            <span class="px-3 py-1.5 rounded-full bg-rose-100 text-rose-700 text-xs font-bold uppercase tracking-wider">
+                                <i class="fa-solid fa-shield-halved mr-1"></i> Admin Access Only
+                            </span>
+                        </div>
                     </div>
 
                     <!-- Pending Member Approvals -->
@@ -1102,6 +1233,9 @@
         let selectedOffDays = [];
         let selectedTopPostPlatform = null;
         let top20PlatformFilter = 'All';
+        let currentProfileJobTab = 'weekly';
+        let activeProfileMemberId = null;
+        let pendingAccPhotoDataUrl = '';
 
         // ---------- URL VALIDATION HELPERS ----------
         function isValidPlatformUrl(platform, url) {
@@ -1145,6 +1279,25 @@
             }
             if (storedSchedules) {
                 try { schedules = JSON.parse(storedSchedules); } catch (e) {}
+            } else {
+                // Seed realistic recurring schedule (7 posts/week Baseline Target) for immediate testing
+                schedules = [
+                    {
+                        id: 'sched-demo-agri',
+                        programmeName: 'Agriculture Programme',
+                        dayOfWeek: 2,
+                        time: '18:30',
+                        startDate: '2026-12-01',
+                        endDate: '2026-12-31',
+                        assignments: [
+                            { userId: 'u-kasun', dutyId: 'baseline', postsPerWeek: 7, postsPerDay: 1 },
+                            { userId: 'u-nethmi', dutyId: 'stretch', postsPerWeek: 3, postsPerDay: 1 }
+                        ],
+                        assignedUserIds: ['u-kasun', 'u-nethmi'],
+                        dutyIds: ['baseline', 'stretch']
+                    }
+                ];
+                saveSchedules();
             }
             if (storedDesignations) {
                 try { designations = JSON.parse(storedDesignations); } catch (e) {}
@@ -2992,6 +3145,7 @@
         // ---------- VIEW 3: MEMBER PROFILE & TALENTS ----------
         function viewMemberProfile(userId) {
             const member = users.find(u => u.id === userId) || currentUser;
+            activeProfileMemberId = member.id;
             // Ensure profile view is visible
             document.querySelectorAll('.app-view').forEach(v => v.classList.add('hidden'));
             document.getElementById('view-profile').classList.remove('hidden');
@@ -3020,6 +3174,7 @@
                         </div>
                         <div class="flex flex-wrap justify-center md:justify-start gap-2 mt-4">
                             ${waNum ? `<a href="https://wa.me/${waNum}" target="_blank" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition"><i class="fa-brands fa-whatsapp mr-1"></i>Message on WhatsApp</a>` : ''}
+                            ${member.id === currentUser.id ? `<button type="button" onclick="openMyAccountModal()" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold transition"><i class="fa-solid fa-user-gear mr-1"></i>Change Photo / Password</button>` : ''}
                         </div>
                     </div>
                     <div class="flex gap-3 shrink-0">
@@ -3075,47 +3230,97 @@
                     </div>
                 </div>
 
+                <!-- Super User Assigned Programme Duties (Weekly, Day-by-Day, Finished & Ongoing) -->
+                <div class="space-y-4">
+                    <div id="profile-jobs-summary" class="grid grid-cols-2 md:grid-cols-4 gap-4"></div>
+                    <div class="bg-white rounded-3xl p-5 sm:p-6 shadow-sm border border-slate-200">
+                        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
+                            <div>
+                                <h4 class="font-bold text-slate-900"><i class="fa-solid fa-calendar-check text-indigo-600 mr-2"></i>Assigned Programme Duties</h4>
+                                <p class="text-xs text-slate-500">Synced live from Programme Scheduler (Recurring Calendar)</p>
+                            </div>
+                            <div class="flex flex-wrap gap-1.5">
+                                <button type="button" onclick="setProfileJobTab('weekly')" id="pjob-tab-weekly" class="px-3 py-1.5 rounded-lg text-xs font-bold transition bg-indigo-600 text-white">Weekly View</button>
+                                <button type="button" onclick="setProfileJobTab('daily')" id="pjob-tab-daily" class="px-3 py-1.5 rounded-lg text-xs font-bold transition bg-slate-100 text-slate-700 hover:bg-slate-200">Day-by-Day</button>
+                                <button type="button" onclick="setProfileJobTab('finished')" id="pjob-tab-finished" class="px-3 py-1.5 rounded-lg text-xs font-bold transition bg-slate-100 text-slate-700 hover:bg-slate-200">Finished</button>
+                                <button type="button" onclick="setProfileJobTab('ongoing')" id="pjob-tab-ongoing" class="px-3 py-1.5 rounded-lg text-xs font-bold transition bg-slate-100 text-slate-700 hover:bg-slate-200">Ongoing</button>
+                            </div>
+                        </div>
+                        <div id="profile-assigned-jobs-list" class="space-y-3"></div>
+                    </div>
+                </div>
+
                 <!-- Monthly Submissions Table -->
                 <div class="bg-white rounded-3xl shadow-sm border border-slate-200 overflow-hidden">
-                    <div class="p-5 border-b border-slate-100 font-bold text-slate-900">
-                        <i class="fa-solid fa-clock-rotate-left text-slate-400 mr-2"></i>Duty Submissions (${getMonthLabel(selectedMonth)})
+                    <div class="p-5 border-b border-slate-100 flex items-center justify-between">
+                        <h4 class="font-bold text-slate-900"><i class="fa-solid fa-clock-rotate-left text-blue-500 mr-2"></i>Monthly Duty History (${getMonthLabel(selectedMonth)})</h4>
+                        <span class="text-xs font-bold text-slate-500">${mEntries.length} Entries</span>
                     </div>
-                    <div class="divide-y divide-slate-100">
-                        ${mEntries.length > 0 ? mEntries.map(e => {
-                            const cat = DUTY_CATEGORIES.find(c => c.id === e.categoryId);
-                            const pts = getEntryEffectivePoints(e, selectedMonth);
-                            const isOffDay = e.categoryId === 'off_day' && member.id === currentUser.id;
-                            return `
-                                <div class="p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-2 hover:bg-slate-50">
-                                    <div>
-                                        <p class="text-sm font-bold text-slate-900">${e.programme} <span class="text-xs font-semibold text-blue-600 ml-1">(${cat ? cat.shortTitle : e.categoryId})</span></p>
-                                        <p class="text-xs text-slate-500">${e.date} • ${(e.platforms || []).join(', ') || 'General'} ${e.notes ? '• ' + e.notes : ''}</p>
-                                    </div>
-                                    <div class="flex items-center gap-2 self-start sm:self-center">
-                                        ${isOffDay ? `<button type="button" onclick="openOffDayEditModal('${e.id}')" class="px-2.5 py-1 rounded-lg bg-purple-100 hover:bg-purple-600 text-purple-700 hover:text-white text-[10px] font-bold transition"><i class="fa-solid fa-pen mr-1"></i>Edit Day</button>` : ''}
-                                        <span class="px-3 py-1 rounded-full bg-amber-100 text-amber-800 text-xs font-black">+${pts} pts</span>
-                                    </div>
-                                </div>
-                            `;
-                        }).join('') : `<div class="p-8 text-center text-sm text-slate-400">No submissions recorded for this month.</div>`}
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left border-collapse">
+                            <thead>
+                                <tr class="bg-slate-50 text-[11px] uppercase tracking-wider text-slate-500 border-b border-slate-200">
+                                    <th class="p-3.5 font-bold">Date</th>
+                                    <th class="p-3.5 font-bold">Category</th>
+                                    <th class="p-3.5 font-bold">Programme / Details</th>
+                                    <th class="p-3.5 font-bold">Platforms & Links</th>
+                                    <th class="p-3.5 font-bold text-right">Points</th>
+                                    <th class="p-3.5 font-bold text-center">Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody class="divide-y divide-slate-100 text-xs">
+                                ${mEntries.length > 0 ? mEntries.map(e => {
+                                    const c = DUTY_CATEGORIES.find(cat => cat.id === e.categoryId);
+                                    const canEdit = (currentUser.id === e.userId || currentUser.role === 'admin');
+                                    const linkPreview = e.platformUrls
+                                        ? Object.entries(e.platformUrls).map(([p, u]) => `<a href="${u}" target="_blank" class="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-slate-100 hover:bg-blue-50 text-blue-700 font-semibold border border-slate-200">${PLATFORM_ICONS[p] || ''} ${p}</a>`).join(' ')
+                                        : (e.url ? `<a href="${e.url}" target="_blank" class="text-blue-600 hover:underline font-semibold"><i class="fa-solid fa-link mr-0.5"></i>Open Link</a>` : ((e.platforms || []).join(', ') || '-'));
+                                    return `
+                                        <tr class="hover:bg-slate-50">
+                                            <td class="p-3.5 whitespace-nowrap">${e.date}</td>
+                                            <td class="p-3.5 font-semibold text-slate-800">${c ? c.shortTitle : e.categoryId}</td>
+                                            <td class="p-3.5">
+                                                <div class="font-semibold text-slate-800">${e.programme}</div>
+                                                ${e.notes ? `<div class="text-[10px] text-slate-400 truncate max-w-[200px]">${e.notes}</div>` : ''}
+                                            </td>
+                                            <td class="p-3.5"><div class="flex flex-wrap gap-1">${linkPreview}</div></td>
+                                            <td class="p-3.5 text-right font-black text-blue-600">${getEntryEffectivePoints(e, selectedMonth)}</td>
+                                            <td class="p-3.5 text-center whitespace-nowrap">
+                                                ${canEdit ? `
+                                                    <button type="button" onclick="openEditEntryModal('${e.id}')" class="px-2.5 py-1 rounded-lg bg-blue-100 hover:bg-blue-600 text-blue-700 hover:text-white text-[11px] font-bold transition mr-1" title="Edit Links & Data">
+                                                        <i class="fa-solid fa-pen"></i> Edit
+                                                    </button>
+                                                    <button type="button" onclick="deleteHistoryEntry('${e.id}')" class="px-2 py-1 rounded-lg bg-rose-100 hover:bg-rose-600 text-rose-700 hover:text-white text-[11px] font-bold transition" title="Delete Entry">
+                                                        <i class="fa-solid fa-trash-can"></i>
+                                                    </button>
+                                                ` : `<span class="text-slate-300">-</span>`}
+                                            </td>
+                                        </tr>
+                                    `;
+                                }).join('') : `<tr><td colspan="6" class="p-6 text-center text-slate-400">No duty submissions logged for this month yet.</td></tr>`}
+                            </tbody>
+                        </table>
                     </div>
                 </div>
             `;
 
-            // Render Chart.js Bar Chart
+            // Render Platform Activity Chart
             setTimeout(() => {
-                const ctx = document.getElementById('profile-platform-chart');
-                if (!ctx) return;
-                if (profileChartInstance) profileChartInstance.destroy();
+                const canvas = document.getElementById('profile-platform-chart');
+                if (!canvas) return;
+                if (profileChartInstance) {
+                    profileChartInstance.destroy();
+                }
+                const ctx = canvas.getContext('2d');
                 profileChartInstance = new Chart(ctx, {
                     type: 'bar',
                     data: {
                         labels: PLATFORMS,
                         datasets: [{
-                            label: 'Posts / Contributions',
+                            label: 'Submissions',
                             data: PLATFORMS.map(p => talents.platScores[p] || 0),
                             backgroundColor: ['#2563eb', '#dc2626', '#db2777', '#0f172a'],
-                            borderRadius: 10
+                            borderRadius: 8
                         }]
                     },
                     options: {
@@ -3126,6 +3331,824 @@
                     }
                 });
             }, 50);
+
+            renderProfileAssignedJobs(member.id);
+        }
+
+        function setProfileJobTab(tab) {
+            currentProfileJobTab = tab;
+            ['weekly', 'daily', 'finished', 'ongoing'].forEach(t => {
+                const btn = document.getElementById(`pjob-tab-${t}`);
+                if (!btn) return;
+                btn.className = t === tab
+                    ? 'px-3 py-1.5 rounded-lg text-xs font-bold transition bg-indigo-600 text-white'
+                    : 'px-3 py-1.5 rounded-lg text-xs font-bold transition bg-slate-100 text-slate-700 hover:bg-slate-200';
+            });
+            renderProfileAssignedJobs(activeProfileMemberId || currentUser.id);
+        }
+
+        function renderProfileAssignedJobs(memberId) {
+            const summaryEl = document.getElementById('profile-jobs-summary');
+            const listEl = document.getElementById('profile-assigned-jobs-list');
+            if (!summaryEl || !listEl) return;
+
+            const memberAssignments = [];
+            schedules.forEach(s => {
+                const rows = (Array.isArray(s.assignments) && s.assignments.length > 0)
+                    ? s.assignments
+                    : (s.assignedUserIds || []).flatMap(uid => (s.dutyIds || []).map(did => ({ userId: uid, dutyId: did, postsPerWeek: 1, postsPerDay: 1 })));
+
+                rows.forEach(a => {
+                    if (a.userId !== memberId) return;
+                    const completedCount = entries.filter(e =>
+                        e.userId === memberId &&
+                        e.categoryId === a.dutyId &&
+                        e.date >= s.startDate &&
+                        e.date <= s.endDate &&
+                        (e.programme || '').toLowerCase().includes((s.programmeName || '').toLowerCase())
+                    ).length;
+
+                    const targetWeekly = Math.max(1, parseInt(a.postsPerWeek, 10) || 1);
+                    const targetDaily = Math.max(1, parseInt(a.postsPerDay, 10) || 1);
+                    memberAssignments.push({
+                        scheduleId: s.id,
+                        memberId,
+                        dutyId: a.dutyId,
+                        programmeName: s.programmeName,
+                        dayName: DAY_NAMES[s.dayOfWeek] || 'Scheduled',
+                        time: s.time || '',
+                        startDate: s.startDate,
+                        endDate: s.endDate,
+                        dutyLabel: getDutyLabel(a.dutyId),
+                        targetWeekly,
+                        targetDaily,
+                        completedCount,
+                        isDone: completedCount >= targetWeekly
+                    });
+                });
+            });
+
+            const total = memberAssignments.length;
+            const finished = memberAssignments.filter(j => j.isDone);
+            const ongoing = memberAssignments.filter(j => !j.isDone);
+            const rate = total ? Math.round((finished.length / total) * 100) : 0;
+
+            summaryEl.innerHTML = `
+                <div class="bg-white border border-slate-200 rounded-2xl p-4 shadow-sm">
+                    <p class="text-[11px] font-bold text-slate-400 uppercase">Total Assigned</p>
+                    <p class="text-2xl font-black text-slate-900 mt-1">${total}</p>
+                </div>
+                <div class="bg-emerald-50 border border-emerald-200 rounded-2xl p-4">
+                    <p class="text-[11px] font-bold text-emerald-700 uppercase">Finished (Done)</p>
+                    <p class="text-2xl font-black text-emerald-700 mt-1">${finished.length}</p>
+                </div>
+                <div class="bg-amber-50 border border-amber-200 rounded-2xl p-4">
+                    <p class="text-[11px] font-bold text-amber-700 uppercase">Ongoing (Pending)</p>
+                    <p class="text-2xl font-black text-amber-700 mt-1">${ongoing.length}</p>
+                </div>
+                <div class="bg-indigo-50 border border-indigo-200 rounded-2xl p-4">
+                    <p class="text-[11px] font-bold text-indigo-700 uppercase">Completion Rate</p>
+                    <p class="text-2xl font-black text-indigo-700 mt-1">${rate}%</p>
+                </div>
+            `;
+
+            // Keep active tab style synced
+            ['weekly', 'daily', 'finished', 'ongoing'].forEach(t => {
+                const btn = document.getElementById(`pjob-tab-${t}`);
+                if (!btn) return;
+                btn.className = t === currentProfileJobTab
+                    ? 'px-3 py-1.5 rounded-lg text-xs font-bold transition bg-indigo-600 text-white'
+                    : 'px-3 py-1.5 rounded-lg text-xs font-bold transition bg-slate-100 text-slate-700 hover:bg-slate-200';
+            });
+
+            let displayItems = memberAssignments;
+            if (currentProfileJobTab === 'finished') displayItems = finished;
+            if (currentProfileJobTab === 'ongoing') displayItems = ongoing;
+
+            if (displayItems.length === 0) {
+                listEl.innerHTML = `<div class="p-6 text-center text-sm text-slate-400">No assigned programme duties found in this view.</div>`;
+                return;
+            }
+
+            if (currentProfileJobTab === 'daily') {
+                const byDay = {};
+                displayItems.forEach(item => {
+                    if (!byDay[item.dayName]) byDay[item.dayName] = [];
+                    byDay[item.dayName].push(item);
+                });
+                listEl.innerHTML = Object.entries(byDay).map(([day, items]) => `
+                    <div class="border border-slate-200 rounded-2xl p-4 bg-slate-50/50">
+                        <h5 class="text-xs font-black uppercase tracking-wider text-indigo-700 mb-3"><i class="fa-regular fa-calendar-days mr-1.5"></i>${day}</h5>
+                        <div class="space-y-2">${items.map(renderProfileJobRow).join('')}</div>
+                    </div>
+                `).join('');
+                return;
+            }
+
+            listEl.innerHTML = displayItems.map(renderProfileJobRow).join('');
+        }
+
+        function renderProfileJobRow(j) {
+            const badge = j.isDone
+                ? `<span class="px-3 py-1 rounded-full bg-emerald-100 text-emerald-800 text-[11px] font-black shrink-0"><i class="fa-solid fa-circle-check mr-1"></i>DONE (${j.completedCount}/${j.targetWeekly})</span>`
+                : `<span class="px-3 py-1 rounded-full bg-amber-100 text-amber-800 text-[11px] font-black shrink-0"><i class="fa-solid fa-clock mr-1"></i>ONGOING (${j.completedCount}/${j.targetWeekly})</span>`;
+            const safeSchedId = j.scheduleId || '';
+            const safeDutyId = j.dutyId || '';
+            const safeMemberId = j.memberId || activeProfileMemberId || currentUser.id;
+            return `
+                <div onclick="openSlotFeedModal('${safeSchedId}', '${safeDutyId}', '${safeMemberId}')"
+                    class="cursor-pointer group flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-3.5 rounded-2xl border-2 transition ${j.isDone ? 'border-emerald-200 bg-emerald-50/40 hover:border-emerald-400 hover:shadow-md' : 'border-slate-200 bg-white hover:border-indigo-400 hover:bg-indigo-50/30 hover:shadow-md'}">
+                    <div class="min-w-0">
+                        <p class="text-sm font-bold text-slate-900 group-hover:text-indigo-700 transition">
+                            ${j.programmeName} <span class="text-xs font-semibold text-blue-600">• ${j.dutyLabel}</span>
+                        </p>
+                        <p class="text-xs text-slate-500 mt-0.5">${j.dayName}${j.time ? ' at ' + j.time : ''} • Target: <strong>${j.targetWeekly}/wk</strong>, <strong>${j.targetDaily}/day</strong> • ${j.startDate} → ${j.endDate}</p>
+                    </div>
+                    <div class="flex items-center gap-2 shrink-0">
+                        ${badge}
+                        <span class="px-3 py-1.5 rounded-xl bg-indigo-600 group-hover:bg-indigo-700 text-white text-[11px] font-bold transition shadow-sm inline-flex items-center gap-1">
+                            <i class="fa-solid fa-bolt"></i> ${j.isDone ? 'View / Add Slots' : 'Submit / Feed Posts'}
+                        </span>
+                    </div>
+                </div>
+            `;
+        }
+
+        // ---------- BULK / SLOT-BASED ASSIGNED DUTY FEED MODAL ----------
+        let activeSlotContext = null;
+
+        function getSlotCompletedEntries(ctx) {
+            return entries.filter(e =>
+                e.userId === ctx.memberId &&
+                e.categoryId === ctx.dutyId &&
+                e.date >= ctx.startDate &&
+                e.date <= ctx.endDate &&
+                (e.programme || '').toLowerCase().includes((ctx.programmeName || '').toLowerCase())
+            );
+        }
+
+        function openSlotFeedModal(scheduleId, dutyId, memberId) {
+            const sched = schedules.find(s => s.id === scheduleId);
+            if (!sched) {
+                showToast('Schedule not found.', 'error');
+                return;
+            }
+            const rows = (Array.isArray(sched.assignments) && sched.assignments.length > 0)
+                ? sched.assignments
+                : (sched.assignedUserIds || []).flatMap(uid => (sched.dutyIds || []).map(did => ({ userId: uid, dutyId: did, postsPerWeek: 1, postsPerDay: 1 })));
+            const assignment = rows.find(a => a.userId === memberId && a.dutyId === dutyId);
+            if (!assignment) {
+                showToast('Assignment not found.', 'error');
+                return;
+            }
+            const cat = DUTY_CATEGORIES.find(c => c.id === dutyId) || { id: dutyId, shortTitle: getDutyLabel(dutyId), mode: 'flat', ptsPerPlatform: 0, flatPts: 3 };
+
+            activeSlotContext = {
+                scheduleId: sched.id,
+                programmeName: sched.programmeName,
+                dayName: DAY_NAMES[sched.dayOfWeek] || 'Scheduled',
+                time: sched.time || '',
+                startDate: sched.startDate,
+                endDate: sched.endDate,
+                memberId,
+                dutyId,
+                cat,
+                targetWeekly: Math.max(1, parseInt(assignment.postsPerWeek, 10) || 1),
+                targetDaily: Math.max(1, parseInt(assignment.postsPerDay, 10) || 1)
+            };
+
+            document.getElementById('slot-modal-subtitle').textContent = `${cat.shortTitle} • ${activeSlotContext.targetWeekly} Post Slot(s) / Week`;
+            document.getElementById('slot-modal-title').textContent = sched.programmeName;
+            document.getElementById('slot-modal-meta').textContent = `${activeSlotContext.dayName}${activeSlotContext.time ? ' at ' + activeSlotContext.time : ''} • Schedule Window: ${sched.startDate} → ${sched.endDate}`;
+
+            renderSlotModalBody();
+            document.getElementById('slot-feed-modal').classList.remove('hidden');
+        }
+
+        function closeSlotFeedModal() {
+            document.getElementById('slot-feed-modal').classList.add('hidden');
+            activeSlotContext = null;
+        }
+
+        function renderSlotModalBody() {
+            if (!activeSlotContext) return;
+            const ctx = activeSlotContext;
+            const cat = ctx.cat;
+            const completed = getSlotCompletedEntries(ctx);
+            const completedCount = completed.length;
+            const isAllDone = completedCount >= ctx.targetWeekly;
+
+            const badge = document.getElementById('slot-modal-progress-badge');
+            if (badge) {
+                badge.textContent = isAllDone ? `DONE (${completedCount}/${ctx.targetWeekly})` : `ONGOING (${completedCount}/${ctx.targetWeekly})`;
+                badge.className = isAllDone
+                    ? 'px-3.5 py-1.5 rounded-full bg-emerald-500 text-white text-xs font-black shadow'
+                    : 'px-3.5 py-1.5 rounded-full bg-amber-500/20 text-amber-300 border border-amber-400/30 text-xs font-black';
+            }
+
+            const today = new Date().toISOString().split('T')[0];
+            const body = document.getElementById('slot-modal-body');
+            let html = '';
+
+            for (let i = 1; i <= ctx.targetWeekly; i++) {
+                const existing = completed[i - 1];
+                if (existing) {
+                    const effPts = getEntryEffectivePoints(existing, existing.month);
+                    html += `
+                        <div class="p-4 rounded-2xl bg-emerald-50 border-2 border-emerald-300 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                            <div class="flex items-start gap-3 min-w-0">
+                                <span class="w-8 h-8 rounded-xl bg-emerald-600 text-white font-black text-xs flex items-center justify-center shrink-0">
+                                    <i class="fa-solid fa-check"></i>
+                                </span>
+                                <div class="min-w-0">
+                                    <p class="text-sm font-bold text-emerald-900">Slot #${i} — ${existing.programme}</p>
+                                    <p class="text-xs text-emerald-700">${existing.date} • ${(existing.platforms || []).join(', ') || 'Submitted'} • <strong>+${effPts} pts</strong></p>
+                                </div>
+                            </div>
+                            <div class="flex items-center gap-2 shrink-0">
+                                <span class="px-2.5 py-1 rounded-full bg-emerald-200 text-emerald-900 text-[10px] font-black">COMPLETED</span>
+                                <button type="button" onclick="openEditEntryModal('${existing.id}')" class="px-3 py-1.5 rounded-xl bg-white hover:bg-blue-600 text-blue-700 hover:text-white border border-emerald-300 text-xs font-bold transition">
+                                    <i class="fa-solid fa-pen mr-1"></i>Edit
+                                </button>
+                            </div>
+                        </div>
+                    `;
+                    continue;
+                }
+
+                // Unfilled interactive slot
+                let inputsHtml = '';
+                if (cat.mode === 'per_platform') {
+                    inputsHtml = `
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                            ${PLATFORMS.map(p => `
+                                <div class="space-y-1">
+                                    <div class="flex items-center justify-between text-[11px] font-bold">
+                                        <span class="inline-flex items-center gap-1.5 text-slate-700">${PLATFORM_ICONS[p]} ${p}</span>
+                                        <span id="slot-${i}-status-${p}" class="text-[10px] text-slate-400">0 pt</span>
+                                    </div>
+                                    <input type="url" id="slot-${i}-url-${p}" oninput="updateSlotLivePoints(${i})" placeholder="Paste ${p} URL (https://...)" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs bg-white outline-none focus:ring-2 focus:ring-indigo-500">
+                                </div>
+                            `).join('')}
+                        </div>
+                    `;
+                } else if (cat.id === 'analysis' || cat.id === 'monitoring') {
+                    inputsHtml = `
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                            <div>
+                                <label class="block text-[10px] font-bold text-slate-600 uppercase mb-1">Topic *</label>
+                                <input type="text" id="slot-${i}-topic" oninput="updateSlotLivePoints(${i})" placeholder="Enter report/monitoring topic" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs bg-white outline-none focus:ring-2 focus:ring-indigo-500">
+                            </div>
+                            <div>
+                                <div class="flex items-center justify-between mb-1">
+                                    <label class="text-[10px] font-bold text-slate-600 uppercase">Google Drive URL *</label>
+                                    <span id="slot-${i}-gdrive-status" class="text-[10px] text-slate-400 font-bold">Required</span>
+                                </div>
+                                <input type="url" id="slot-${i}-gdrive" oninput="updateSlotLivePoints(${i})" placeholder="https://drive.google.com/..." class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs bg-white outline-none focus:ring-2 focus:ring-indigo-500">
+                            </div>
+                        </div>
+                    `;
+                } else if (cat.id === 'programme_upload') {
+                    inputsHtml = `
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                            <div>
+                                <label class="block text-[10px] font-bold text-slate-600 uppercase mb-1">Programme Name *</label>
+                                <input type="text" id="slot-${i}-prog" value="${ctx.programmeName} - Post ${i}" oninput="updateSlotLivePoints(${i})" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs bg-white outline-none focus:ring-2 focus:ring-indigo-500">
+                            </div>
+                            <div>
+                                <div class="flex items-center justify-between mb-1">
+                                    <label class="text-[10px] font-bold text-slate-600 uppercase">YouTube URL *</label>
+                                    <span id="slot-${i}-yt-status" class="text-[10px] text-slate-400 font-bold">Required</span>
+                                </div>
+                                <input type="url" id="slot-${i}-yt" oninput="updateSlotLivePoints(${i})" placeholder="https://youtu.be/... or youtube.com/..." class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs bg-white outline-none focus:ring-2 focus:ring-indigo-500">
+                            </div>
+                        </div>
+                    `;
+                } else {
+                    inputsHtml = `
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                            <div>
+                                <label class="block text-[10px] font-bold text-slate-600 uppercase mb-1">Target Platform</label>
+                                <select id="slot-${i}-target-plat" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs bg-white outline-none focus:ring-2 focus:ring-indigo-500">
+                                    ${PLATFORMS.map(p => `<option value="${p}">${p}</option>`).join('')}
+                                </select>
+                            </div>
+                            <div>
+                                <label class="block text-[10px] font-bold text-slate-600 uppercase mb-1">Link / Doc URL (Optional)</label>
+                                <input type="url" id="slot-${i}-url" placeholder="https://..." class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs bg-white outline-none focus:ring-2 focus:ring-indigo-500">
+                            </div>
+                        </div>
+                    `;
+                }
+
+                html += `
+                    <div id="slot-card-${i}" class="p-4 rounded-2xl bg-white border-2 border-slate-200 shadow-sm space-y-3">
+                        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-2 border-b border-slate-100">
+                            <div class="flex items-center gap-2.5">
+                                <span class="w-7 h-7 rounded-lg bg-indigo-100 text-indigo-700 font-black text-xs flex items-center justify-center">#${i}</span>
+                                <div>
+                                    <p class="text-sm font-bold text-slate-900">Slot #${i}: ${ctx.programmeName}</p>
+                                    <p class="text-[11px] text-slate-500">${cat.shortTitle} ${cat.mode === 'per_platform' ? `(+${cat.ptsPerPlatform} pt per valid platform link)` : `(+${cat.flatPts} pts)`}</p>
+                                </div>
+                            </div>
+                            <div class="flex items-center gap-2">
+                                <input type="date" id="slot-${i}-date" value="${today}" class="px-2.5 py-1.5 rounded-lg border border-slate-300 text-[11px] font-semibold outline-none focus:ring-2 focus:ring-indigo-500">
+                                <span id="slot-${i}-pts" class="px-2.5 py-1 rounded-full bg-slate-100 text-slate-600 text-[11px] font-black">${cat.id === 'script_writing' ? cat.flatPts : 0} pts</span>
+                            </div>
+                        </div>
+                        ${inputsHtml}
+                        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pt-2">
+                            <input type="text" id="slot-${i}-notes" placeholder="Notes / caption summary (optional)" class="flex-1 px-3 py-1.5 rounded-lg border border-slate-200 text-xs outline-none focus:ring-2 focus:ring-indigo-500">
+                            <button type="button" onclick="submitSingleSlot(${i})" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold transition shadow shrink-0 flex items-center justify-center gap-1.5">
+                                <i class="fa-solid fa-paper-plane"></i> Submit Slot #${i}
+                            </button>
+                        </div>
+                    </div>
+                `;
+            }
+
+            body.innerHTML = html;
+        }
+
+        function updateSlotLivePoints(slotIdx) {
+            if (!activeSlotContext) return;
+            const cat = activeSlotContext.cat;
+            const ptsEl = document.getElementById(`slot-${slotIdx}-pts`);
+            if (!ptsEl) return;
+
+            if (cat.mode === 'per_platform') {
+                let validCount = 0;
+                PLATFORMS.forEach(p => {
+                    const val = (document.getElementById(`slot-${slotIdx}-url-${p}`)?.value || '').trim();
+                    const st = document.getElementById(`slot-${slotIdx}-status-${p}`);
+                    if (!val) {
+                        if (st) { st.textContent = '0 pt'; st.className = 'text-[10px] text-slate-400'; }
+                    } else if (isValidPlatformUrl(p, val)) {
+                        validCount++;
+                        if (st) { st.innerHTML = `<i class="fa-solid fa-circle-check"></i> +${cat.ptsPerPlatform} pt`; st.className = 'text-[10px] text-emerald-600 font-bold'; }
+                    } else {
+                        if (st) { st.innerHTML = `<i class="fa-solid fa-circle-xmark"></i> Invalid`; st.className = 'text-[10px] text-rose-600 font-bold'; }
+                    }
+                });
+                const pts = validCount * cat.ptsPerPlatform;
+                ptsEl.textContent = `${pts} pts`;
+                ptsEl.className = validCount > 0 ? 'px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800 text-[11px] font-black' : 'px-2.5 py-1 rounded-full bg-slate-100 text-slate-600 text-[11px] font-black';
+            } else if (cat.id === 'analysis' || cat.id === 'monitoring') {
+                const topic = (document.getElementById(`slot-${slotIdx}-topic`)?.value || '').trim();
+                const link = (document.getElementById(`slot-${slotIdx}-gdrive`)?.value || '').trim();
+                const st = document.getElementById(`slot-${slotIdx}-gdrive-status`);
+                const valid = isValidPlatformUrl('GoogleDrive', link);
+                if (st) {
+                    if (!link) { st.textContent = 'Required'; st.className = 'text-[10px] text-slate-400 font-bold'; }
+                    else if (valid) { st.innerHTML = '<i class="fa-solid fa-circle-check"></i> Valid Drive'; st.className = 'text-[10px] text-emerald-600 font-bold'; }
+                    else { st.innerHTML = '<i class="fa-solid fa-circle-xmark"></i> Invalid'; st.className = 'text-[10px] text-rose-600 font-bold'; }
+                }
+                const ready = topic.length > 0 && valid;
+                ptsEl.textContent = ready ? `${cat.flatPts} pts` : '0 pts';
+                ptsEl.className = ready ? 'px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800 text-[11px] font-black' : 'px-2.5 py-1 rounded-full bg-slate-100 text-slate-600 text-[11px] font-black';
+            } else if (cat.id === 'programme_upload') {
+                const prog = (document.getElementById(`slot-${slotIdx}-prog`)?.value || '').trim();
+                const link = (document.getElementById(`slot-${slotIdx}-yt`)?.value || '').trim();
+                const st = document.getElementById(`slot-${slotIdx}-yt-status`);
+                const valid = isValidPlatformUrl('YouTube', link);
+                if (st) {
+                    if (!link) { st.textContent = 'Required'; st.className = 'text-[10px] text-slate-400 font-bold'; }
+                    else if (valid) { st.innerHTML = '<i class="fa-solid fa-circle-check"></i> Valid YT'; st.className = 'text-[10px] text-emerald-600 font-bold'; }
+                    else { st.innerHTML = '<i class="fa-solid fa-circle-xmark"></i> Invalid'; st.className = 'text-[10px] text-rose-600 font-bold'; }
+                }
+                const ready = prog.length > 0 && valid;
+                ptsEl.textContent = ready ? `${cat.flatPts} pts` : '0 pts';
+                ptsEl.className = ready ? 'px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800 text-[11px] font-black' : 'px-2.5 py-1 rounded-full bg-slate-100 text-slate-600 text-[11px] font-black';
+            }
+        }
+
+        function buildEntryFromSlot(slotIdx, silent = false) {
+            if (!activeSlotContext) return null;
+            const ctx = activeSlotContext;
+            const cat = ctx.cat;
+            const date = document.getElementById(`slot-${slotIdx}-date`)?.value || new Date().toISOString().split('T')[0];
+            const notes = (document.getElementById(`slot-${slotIdx}-notes`)?.value || '').trim();
+
+            if (cat.mode === 'per_platform') {
+                const validPlatforms = [];
+                const platformUrls = {};
+                PLATFORMS.forEach(p => {
+                    const val = (document.getElementById(`slot-${slotIdx}-url-${p}`)?.value || '').trim();
+                    if (isValidPlatformUrl(p, val)) {
+                        validPlatforms.push(p);
+                        platformUrls[p] = val;
+                    }
+                });
+                if (validPlatforms.length === 0) {
+                    if (!silent) showToast(`Slot #${slotIdx}: paste at least one valid social media URL.`, 'warning');
+                    return null;
+                }
+                return {
+                    id: `e-${Date.now()}-${slotIdx}-${Math.floor(Math.random() * 1000)}`,
+                    userId: ctx.memberId,
+                    month: date.substring(0, 7),
+                    date,
+                    categoryId: cat.id,
+                    programme: `${ctx.programmeName} (Slot #${slotIdx})`,
+                    platforms: validPlatforms,
+                    platformUrls,
+                    points: validPlatforms.length * cat.ptsPerPlatform,
+                    url: Object.values(platformUrls).join(' | '),
+                    notes
+                };
+            }
+
+            if (cat.id === 'analysis' || cat.id === 'monitoring') {
+                const topic = (document.getElementById(`slot-${slotIdx}-topic`)?.value || '').trim();
+                const gdrive = (document.getElementById(`slot-${slotIdx}-gdrive`)?.value || '').trim();
+                if (!topic || !isValidPlatformUrl('GoogleDrive', gdrive)) {
+                    if (!silent) showToast(`Slot #${slotIdx}: enter Topic and a valid Google Drive URL.`, 'warning');
+                    return null;
+                }
+                return {
+                    id: `e-${Date.now()}-${slotIdx}-${Math.floor(Math.random() * 1000)}`,
+                    userId: ctx.memberId,
+                    month: date.substring(0, 7),
+                    date,
+                    categoryId: cat.id,
+                    programme: `${ctx.programmeName} - ${topic}`,
+                    platforms: [],
+                    points: cat.flatPts,
+                    url: gdrive,
+                    notes
+                };
+            }
+
+            if (cat.id === 'programme_upload') {
+                const prog = (document.getElementById(`slot-${slotIdx}-prog`)?.value || '').trim();
+                const yt = (document.getElementById(`slot-${slotIdx}-yt`)?.value || '').trim();
+                if (!prog || !isValidPlatformUrl('YouTube', yt)) {
+                    if (!silent) showToast(`Slot #${slotIdx}: enter Programme Name and a valid YouTube URL.`, 'warning');
+                    return null;
+                }
+                return {
+                    id: `e-${Date.now()}-${slotIdx}-${Math.floor(Math.random() * 1000)}`,
+                    userId: ctx.memberId,
+                    month: date.substring(0, 7),
+                    date,
+                    categoryId: cat.id,
+                    programme: prog,
+                    platforms: ['YouTube'],
+                    points: cat.flatPts,
+                    url: yt,
+                    notes
+                };
+            }
+
+            // script_writing / fallback
+            const targetPlat = document.getElementById(`slot-${slotIdx}-target-plat`)?.value || 'Facebook';
+            const url = (document.getElementById(`slot-${slotIdx}-url`)?.value || '').trim();
+            if (silent && !url && !notes) return null;
+            return {
+                id: `e-${Date.now()}-${slotIdx}-${Math.floor(Math.random() * 1000)}`,
+                userId: ctx.memberId,
+                month: date.substring(0, 7),
+                date,
+                categoryId: cat.id,
+                programme: `${ctx.programmeName} (Slot #${slotIdx})`,
+                platforms: [targetPlat],
+                points: cat.flatPts || 3,
+                url,
+                notes
+            };
+        }
+
+        function submitSingleSlot(slotIdx) {
+            const newEntry = buildEntryFromSlot(slotIdx, false);
+            if (!newEntry) return;
+            entries.unshift(newEntry);
+            saveEntries();
+            renderSlotModalBody();
+            viewMemberProfile(activeSlotContext.memberId);
+            showToast(`Slot #${slotIdx} submitted (+${newEntry.points} pts)!`, 'success');
+        }
+
+        function submitAllFilledSlots() {
+            if (!activeSlotContext) return;
+            let added = 0;
+            let totalPts = 0;
+            for (let i = 1; i <= activeSlotContext.targetWeekly; i++) {
+                if (!document.getElementById(`slot-card-${i}`)) continue;
+                const newEntry = buildEntryFromSlot(i, true);
+                if (newEntry) {
+                    entries.unshift(newEntry);
+                    added++;
+                    totalPts += newEntry.points;
+                }
+            }
+            if (added === 0) {
+                showToast('No filled valid slots found to submit.', 'warning');
+                return;
+            }
+            saveEntries();
+            renderSlotModalBody();
+            viewMemberProfile(activeSlotContext.memberId);
+            showToast(`${added} slot(s) submitted (+${totalPts} pts)!`, 'success');
+        }
+
+        // ---------- EDIT DUTY SUBMISSION MODAL (MONTHLY DUTY HISTORY) ----------
+        let editingEntryObj = null;
+
+        function openEditEntryModal(entryId) {
+            const entry = entries.find(e => e.id === entryId);
+            if (!entry) return;
+            editingEntryObj = entry;
+            const cat = DUTY_CATEGORIES.find(c => c.id === entry.categoryId) || { id: entry.categoryId, shortTitle: entry.categoryId, mode: 'flat', ptsPerPlatform: 0, flatPts: entry.points || 0 };
+
+            document.getElementById('edit-entry-id').value = entry.id;
+            document.getElementById('edit-entry-subtitle').textContent = `${cat.shortTitle} • Originally logged on ${entry.date}`;
+
+            const fieldsEl = document.getElementById('edit-entry-fields');
+            let bodyHtml = `
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Programme / Topic *</label>
+                        <input type="text" id="ee-programme" required value="${(entry.programme || '').replace(/"/g, '&quot;')}" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm outline-none focus:ring-2 focus:ring-blue-500">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Date *</label>
+                        <input type="date" id="ee-date" required value="${entry.date || ''}" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm outline-none focus:ring-2 focus:ring-blue-500">
+                    </div>
+                </div>
+            `;
+
+            if (cat.mode === 'per_platform') {
+                const urls = entry.platformUrls || {};
+                bodyHtml += `
+                    <div class="space-y-2.5">
+                        <label class="block text-xs font-bold text-slate-700 uppercase">Platform Links (+${cat.ptsPerPlatform} pt each valid link)</label>
+                        ${PLATFORMS.map(p => `
+                            <div class="flex flex-col sm:flex-row sm:items-center gap-2 p-2.5 rounded-xl border border-slate-200 bg-slate-50">
+                                <div class="w-28 shrink-0 flex items-center gap-1.5 text-xs font-bold text-slate-800">${PLATFORM_ICONS[p]} ${p}</div>
+                                <input type="url" id="ee-plat-url-${p}" value="${urls[p] || ''}" oninput="updateEditEntryLivePts()" placeholder="Paste valid ${p} URL" class="flex-1 px-3 py-1.5 rounded-lg border border-slate-300 bg-white text-xs outline-none focus:ring-2 focus:ring-blue-500">
+                                <span id="ee-plat-st-${p}" class="w-20 text-right text-[10px] font-bold text-slate-400"></span>
+                            </div>
+                        `).join('')}
+                    </div>
+                `;
+            } else if (cat.id === 'analysis' || cat.id === 'monitoring') {
+                bodyHtml += `
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Google Drive Link *</label>
+                        <input type="url" id="ee-url" required value="${entry.url || ''}" oninput="updateEditEntryLivePts()" placeholder="https://drive.google.com/..." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm outline-none focus:ring-2 focus:ring-blue-500">
+                    </div>
+                `;
+            } else if (cat.id === 'programme_upload') {
+                bodyHtml += `
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 uppercase mb-1">YouTube Link *</label>
+                        <input type="url" id="ee-url" required value="${entry.url || ''}" oninput="updateEditEntryLivePts()" placeholder="https://youtu.be/..." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm outline-none focus:ring-2 focus:ring-blue-500">
+                    </div>
+                `;
+            } else if (cat.id === 'top_post') {
+                bodyHtml += `
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Platform</label>
+                            <select id="ee-top-plat" onchange="updateEditEntryLivePts()" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm bg-white outline-none focus:ring-2 focus:ring-blue-500">
+                                ${PLATFORMS.map(p => `<option value="${p}" ${(entry.platforms || [])[0] === p ? 'selected' : ''}>${p}</option>`).join('')}
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Views Count *</label>
+                            <input type="number" id="ee-views" required min="1" value="${entry.views || 0}" oninput="updateEditEntryLivePts()" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm outline-none focus:ring-2 focus:ring-blue-500">
+                        </div>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Post URL *</label>
+                        <input type="url" id="ee-url" required value="${entry.url || ''}" oninput="updateEditEntryLivePts()" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm outline-none focus:ring-2 focus:ring-blue-500">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Analytics Report Google Drive URL *</label>
+                        <input type="url" id="ee-analytics-url" required value="${entry.analyticsDriveUrl || ''}" oninput="updateEditEntryLivePts()" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm outline-none focus:ring-2 focus:ring-blue-500">
+                    </div>
+                `;
+            } else {
+                bodyHtml += `
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Link / Document URL (Optional)</label>
+                        <input type="url" id="ee-url" value="${entry.url || ''}" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm outline-none focus:ring-2 focus:ring-blue-500">
+                    </div>
+                `;
+            }
+
+            bodyHtml += `
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Notes / Details</label>
+                    <input type="text" id="ee-notes" value="${(entry.notes || '').replace(/"/g, '&quot;')}" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm outline-none focus:ring-2 focus:ring-blue-500">
+                </div>
+            `;
+
+            fieldsEl.innerHTML = bodyHtml;
+            updateEditEntryLivePts();
+            document.getElementById('edit-entry-modal').classList.remove('hidden');
+        }
+
+        function closeEditEntryModal() {
+            document.getElementById('edit-entry-modal').classList.add('hidden');
+            editingEntryObj = null;
+        }
+
+        function updateEditEntryLivePts() {
+            if (!editingEntryObj) return;
+            const cat = DUTY_CATEGORIES.find(c => c.id === editingEntryObj.categoryId) || { mode: 'flat', ptsPerPlatform: 0, flatPts: editingEntryObj.points || 0 };
+            const ptsEl = document.getElementById('edit-entry-live-pts');
+            const descEl = document.getElementById('edit-entry-live-desc');
+            const saveBtn = document.getElementById('edit-entry-save-btn');
+            if (!ptsEl || !descEl || !saveBtn) return;
+
+            if (cat.mode === 'per_platform') {
+                let validCount = 0;
+                PLATFORMS.forEach(p => {
+                    const val = (document.getElementById(`ee-plat-url-${p}`)?.value || '').trim();
+                    const st = document.getElementById(`ee-plat-st-${p}`);
+                    if (!val) {
+                        if (st) { st.textContent = '0 pt'; st.className = 'w-20 text-right text-[10px] font-bold text-slate-400'; }
+                    } else if (isValidPlatformUrl(p, val)) {
+                        validCount++;
+                        if (st) { st.innerHTML = `<i class="fa-solid fa-check"></i> +${cat.ptsPerPlatform}`; st.className = 'w-20 text-right text-[10px] font-bold text-emerald-600'; }
+                    } else {
+                        if (st) { st.innerHTML = '<i class="fa-solid fa-xmark"></i> Invalid'; st.className = 'w-20 text-right text-[10px] font-bold text-rose-600'; }
+                    }
+                });
+                const pts = validCount * cat.ptsPerPlatform;
+                ptsEl.textContent = `${pts} pts`;
+                descEl.textContent = validCount > 0 ? `${validCount} valid platform link(s)` : 'Need at least 1 valid URL';
+                saveBtn.disabled = validCount === 0;
+            } else if (cat.id === 'analysis' || cat.id === 'monitoring') {
+                const valid = isValidPlatformUrl('GoogleDrive', (document.getElementById('ee-url')?.value || '').trim());
+                ptsEl.textContent = valid ? `${cat.flatPts} pts` : '0 pts';
+                descEl.textContent = valid ? 'Valid Google Drive URL' : 'Must be drive.google.com / docs.google.com';
+                saveBtn.disabled = !valid;
+            } else if (cat.id === 'programme_upload') {
+                const valid = isValidPlatformUrl('YouTube', (document.getElementById('ee-url')?.value || '').trim());
+                ptsEl.textContent = valid ? `${cat.flatPts} pts` : '0 pts';
+                descEl.textContent = valid ? 'Valid YouTube URL' : 'Must be youtube.com / youtu.be';
+                saveBtn.disabled = !valid;
+            } else if (cat.id === 'top_post') {
+                const plat = document.getElementById('ee-top-plat')?.value || 'Facebook';
+                const views = Number(document.getElementById('ee-views')?.value) || 0;
+                const validPost = isValidPlatformUrl(plat, (document.getElementById('ee-url')?.value || '').trim());
+                const validDrive = isValidPlatformUrl('GoogleDrive', (document.getElementById('ee-analytics-url')?.value || '').trim());
+                const ready = views > 0 && validPost && validDrive;
+                ptsEl.textContent = 'Auto';
+                descEl.textContent = ready ? 'Cascading Top 20 points recalculated on save' : 'Enter valid Post URL, Drive URL & Views > 0';
+                saveBtn.disabled = !ready;
+            } else {
+                ptsEl.textContent = `${editingEntryObj.points || cat.flatPts || 0} pts`;
+                descEl.textContent = 'Ready to save';
+                saveBtn.disabled = false;
+            }
+        }
+
+        function saveEditedDutyEntry(event) {
+            event.preventDefault();
+            if (!editingEntryObj) return;
+            const entry = editingEntryObj;
+            const cat = DUTY_CATEGORIES.find(c => c.id === entry.categoryId) || { mode: 'flat', ptsPerPlatform: 0, flatPts: entry.points || 0 };
+
+            const newProg = document.getElementById('ee-programme').value.trim();
+            const newDate = document.getElementById('ee-date').value;
+            const newNotes = (document.getElementById('ee-notes')?.value || '').trim();
+            if (!newProg || !newDate) return;
+
+            entry.programme = newProg;
+            entry.date = newDate;
+            entry.month = newDate.substring(0, 7);
+            entry.notes = newNotes;
+
+            if (cat.mode === 'per_platform') {
+                const validPlatforms = [];
+                const platformUrls = {};
+                PLATFORMS.forEach(p => {
+                    const val = (document.getElementById(`ee-plat-url-${p}`)?.value || '').trim();
+                    if (isValidPlatformUrl(p, val)) {
+                        validPlatforms.push(p);
+                        platformUrls[p] = val;
+                    }
+                });
+                if (validPlatforms.length === 0) {
+                    showToast('Please enter at least one valid platform URL.', 'warning');
+                    return;
+                }
+                entry.platforms = validPlatforms;
+                entry.platformUrls = platformUrls;
+                entry.url = Object.values(platformUrls).join(' | ');
+                entry.points = validPlatforms.length * cat.ptsPerPlatform;
+            } else if (cat.id === 'analysis' || cat.id === 'monitoring' || cat.id === 'programme_upload') {
+                entry.url = (document.getElementById('ee-url')?.value || '').trim();
+                entry.points = cat.flatPts;
+            } else if (cat.id === 'top_post') {
+                const plat = document.getElementById('ee-top-plat')?.value || 'Facebook';
+                entry.platforms = [plat];
+                entry.views = Number(document.getElementById('ee-views')?.value) || 0;
+                entry.url = (document.getElementById('ee-url')?.value || '').trim();
+                entry.analyticsDriveUrl = (document.getElementById('ee-analytics-url')?.value || '').trim();
+                entry.notes = `${entry.views.toLocaleString()} views`;
+            } else {
+                const urlInput = document.getElementById('ee-url');
+                if (urlInput) entry.url = urlInput.value.trim();
+            }
+
+            saveEntries();
+            closeEditEntryModal();
+            if (activeSlotContext) renderSlotModalBody();
+            if (activeProfileMemberId) viewMemberProfile(activeProfileMemberId);
+            else refreshCurrentView();
+            showToast('Duty entry updated and all scores recalculated!', 'success');
+        }
+
+        function deleteHistoryEntry(entryId) {
+            entries = entries.filter(e => e.id !== entryId);
+            saveEntries();
+            if (activeSlotContext) renderSlotModalBody();
+            if (activeProfileMemberId) viewMemberProfile(activeProfileMemberId);
+            else refreshCurrentView();
+            showToast('Duty entry deleted and points recalculated.', 'info');
+        }
+
+        // ---------- SELF-SERVICE PHOTO & PASSWORD MODAL ----------
+        function openMyAccountModal() {
+            if (!currentUser) return;
+            pendingAccPhotoDataUrl = '';
+            document.getElementById('acc-photo-preview').src = currentUser.photo || 'https://placehold.co/100x100/0f172a/f59e0b?text=Photo';
+            document.getElementById('acc-photo-url').value = '';
+            document.getElementById('acc-photo-file').value = '';
+            document.getElementById('acc-old-pass').value = '';
+            document.getElementById('acc-new-pass').value = '';
+            document.getElementById('acc-confirm-pass').value = '';
+            document.getElementById('my-account-modal').classList.remove('hidden');
+        }
+
+        function closeMyAccountModal() {
+            document.getElementById('my-account-modal').classList.add('hidden');
+        }
+
+        function previewMyAccountPhoto(event) {
+            const file = event.target.files?.[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                pendingAccPhotoDataUrl = e.target.result;
+                document.getElementById('acc-photo-preview').src = pendingAccPhotoDataUrl;
+            };
+            reader.readAsDataURL(file);
+        }
+
+        function previewMyAccountPhotoUrl(url) {
+            if (url && url.trim().startsWith('http')) {
+                pendingAccPhotoDataUrl = url.trim();
+                document.getElementById('acc-photo-preview').src = pendingAccPhotoDataUrl;
+            }
+        }
+
+        function saveMyAccountChanges(event) {
+            event.preventDefault();
+            if (!currentUser) return;
+            const idx = users.findIndex(u => u.id === currentUser.id);
+            if (idx === -1) return;
+
+            const oldPass = document.getElementById('acc-old-pass').value;
+            const newPass = document.getElementById('acc-new-pass').value;
+            const confirmPass = document.getElementById('acc-confirm-pass').value;
+
+            if (newPass || confirmPass) {
+                if (oldPass !== users[idx].password) {
+                    showToast('Current password is incorrect.', 'error');
+                    return;
+                }
+                if (newPass.length < 4) {
+                    showToast('New password must be at least 4 characters.', 'warning');
+                    return;
+                }
+                if (newPass !== confirmPass) {
+                    showToast('New passwords do not match.', 'error');
+                    return;
+                }
+                users[idx].password = newPass;
+            }
+
+            const photoUrlInput = document.getElementById('acc-photo-url').value.trim();
+            if (pendingAccPhotoDataUrl) {
+                users[idx].photo = pendingAccPhotoDataUrl;
+            } else if (photoUrlInput) {
+                users[idx].photo = photoUrlInput;
+            }
+
+            saveUsers();
+            currentUser = users[idx];
+
+            const sidePhoto = document.getElementById('sidebar-user-photo');
+            if (sidePhoto) sidePhoto.src = currentUser.photo;
+
+            closeMyAccountModal();
+            refreshCurrentView();
+            showToast('Your profile photo / password has been updated!', 'success');
         }
 
         // ---------- VIEW 4: EXCEL & WORD MONTHLY BACKUP ----------
