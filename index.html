@@ -437,6 +437,10 @@
                     <i class="fa-solid fa-fire-flame-curved w-5 text-center text-orange-400"></i>
                     <span>Top 20 Posts</span>
                 </button>
+                <button onclick="navigate('weekly_duties')" data-nav="weekly_duties" class="nav-btn w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-semibold transition text-slate-300 hover:bg-slate-800 hover:text-white">
+                    <i class="fa-solid fa-list-check w-5 text-center text-cyan-400"></i>
+                    <span>Weekly Assigned Duties</span>
+                </button>
                 <button onclick="navigate('profile')" data-nav="profile" class="nav-btn w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-semibold transition text-slate-300 hover:bg-slate-800 hover:text-white">
                     <i class="fa-solid fa-id-badge w-5 text-center text-blue-400"></i>
                     <span>My Profile & Talents</span>
@@ -444,6 +448,10 @@
                 <button onclick="navigate('backup')" data-nav="backup" class="nav-btn w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-semibold transition text-slate-300 hover:bg-slate-800 hover:text-white">
                     <i class="fa-brands fa-google-drive w-5 text-center text-emerald-400"></i>
                     <span>Monthly Backup & Export</span>
+                </button>
+                <button id="nav-scheduler-btn" onclick="navigate('scheduler')" data-nav="scheduler" class="hidden nav-btn w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-semibold transition text-slate-300 hover:bg-slate-800 hover:text-white">
+                    <i class="fa-solid fa-calendar-days w-5 text-center text-purple-400"></i>
+                    <span>Programme Scheduler</span>
                 </button>
                 <button id="nav-admin-btn" onclick="navigate('admin')" data-nav="admin" class="hidden nav-btn w-full flex items-center justify-between px-4 py-3 rounded-xl text-sm font-semibold transition text-slate-300 hover:bg-slate-800 hover:text-white">
                     <span class="flex items-center gap-3">
@@ -457,111 +465,110 @@
             <!-- Logged-in User Footer -->
             <div class="p-4 border-t border-slate-800 bg-navy-950/60">
                 <div class="flex items-center gap-3 mb-3">
-                    <img id="sidebar-user-photo" src="" alt="User" class="w-10 h-10 rounded-full object-cover border-2 border-gold-500 shrink-0">
+                    <img id="sidebar-user-photo" src="https://placehold.co/100x100/0f172a/f59e0b?text=User" alt="User" class="w-10 h-10 rounded-full object-cover border-2 border-gold-400 shrink-0">
                     <div class="min-w-0 flex-1">
-                        <p id="sidebar-user-name" class="text-sm font-bold text-white truncate">User Name</p>
+                        <p id="sidebar-user-name" class="text-sm font-bold text-white truncate">Member Name</p>
                         <p id="sidebar-user-role" class="text-[11px] text-slate-400 truncate">Designation</p>
                     </div>
                 </div>
-                <button onclick="handleLogout()" class="w-full py-2 rounded-xl bg-slate-800 hover:bg-rose-600 text-slate-200 hover:text-white text-xs font-bold transition flex items-center justify-center gap-2">
+                <button type="button" onclick="handleLogout()" class="w-full py-2 rounded-xl bg-white/10 hover:bg-rose-600 text-white text-xs font-bold transition flex items-center justify-center gap-2">
                     <i class="fa-solid fa-right-from-bracket"></i> Sign Out
                 </button>
             </div>
         </aside>
 
         <!-- Main Content Area -->
-        <main class="flex-1 min-w-0 overflow-y-auto p-4 sm:p-6 lg:p-8">
-            <div class="max-w-6xl mx-auto">
+        <main class="flex-1 min-w-0 p-4 sm:p-6 lg:p-8 overflow-y-auto">
+            <div class="max-w-6xl mx-auto space-y-6">
 
-                <!-- ========== VIEW 1: SUBMIT DUTY / DATA FEED ========== -->
+                <!-- ========== VIEW 1: SUBMIT DUTY / FEED ========== -->
                 <section id="view-feed" class="app-view fade-in space-y-6">
-                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-gradient-to-r from-navy-900 via-navy-800 to-blue-900 text-white p-6 rounded-3xl shadow-lg">
                         <div>
-                            <h2 class="text-2xl font-extrabold text-slate-900">Submit Duty / Data Feed</h2>
-                            <p class="text-sm text-slate-500">Select a category below to read the official board instructions and record your work for <span id="feed-month-label" class="font-bold text-blue-600"></span>.</p>
+                            <p class="text-xs font-bold text-gold-400 uppercase tracking-widest mb-1">
+                                <i class="fa-regular fa-calendar mr-1"></i> <span id="feed-month-label">December 2026</span>
+                            </p>
+                            <h2 class="text-2xl sm:text-3xl font-extrabold">Submit Duty / Performance Feed</h2>
+                            <p class="text-sm text-slate-300 mt-1">Select a duty category below to view official instructions and log your work.</p>
                         </div>
-                        <div class="flex items-center gap-3 bg-white px-4 py-2.5 rounded-2xl shadow-sm border border-slate-200">
-                            <div class="w-9 h-9 rounded-xl bg-amber-100 text-amber-600 flex items-center justify-center font-bold">
-                                <i class="fa-solid fa-star"></i>
-                            </div>
-                            <div>
-                                <p class="text-[10px] font-bold text-slate-400 uppercase">Your Month Points</p>
-                                <p id="feed-user-points" class="text-lg font-extrabold text-slate-900 leading-none">0 pts</p>
-                            </div>
+                        <div class="px-5 py-3 rounded-2xl bg-white/10 border border-white/15 text-center shrink-0">
+                            <p class="text-[10px] font-bold text-gold-300 uppercase">Your Month Total</p>
+                            <p id="feed-user-points" class="text-2xl font-black text-white">0 pts</p>
                         </div>
                     </div>
 
-                    <!-- 10 Duty Category Cards Grid -->
-                    <div id="duty-categories-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
+                    <!-- Duty Category Selector Grid -->
+                    <div id="duty-categories-grid" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3">
                         <!-- Rendered dynamically -->
                     </div>
 
-                    <!-- Dynamic Data Feed Form Container -->
+                    <!-- Active Duty Form Container -->
                     <div id="duty-form-container" class="bg-white rounded-3xl shadow-md border border-slate-200 overflow-hidden">
-                        <!-- Populated when a category is selected -->
+                        <!-- Rendered dynamically -->
                     </div>
                 </section>
 
-                <!-- ========== VIEW 2: TEAM LEADERBOARD (LINEUP) ========== -->
+                <!-- ========== VIEW 2: TEAM LEADERBOARD ========== -->
                 <section id="view-leaderboard" class="app-view hidden fade-in space-y-6">
                     <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-gradient-to-r from-navy-900 to-blue-900 text-white p-6 rounded-3xl shadow-lg">
                         <div>
-                            <p class="text-xs font-bold text-gold-400 uppercase tracking-widest mb-1">Monthly Rankings Lineup</p>
-                            <h2 class="text-2xl sm:text-3xl font-extrabold">Team Leaderboard (#1 to Last)</h2>
-                            <p class="text-sm text-slate-300 mt-1">Showing approved members ranked by total points for <span id="lb-month-label" class="font-bold text-white"></span>.</p>
+                            <p class="text-xs font-bold text-gold-400 uppercase tracking-widest mb-1">
+                                <i class="fa-solid fa-trophy mr-1"></i> <span id="lb-month-label">December 2026</span>
+                            </p>
+                            <h2 class="text-2xl sm:text-3xl font-extrabold">Team Leaderboard</h2>
+                            <p class="text-sm text-slate-300 mt-1">Live monthly rankings from top performer to last, with Off-Days & Top Talent Areas.</p>
                         </div>
-                        <div class="flex items-center gap-3">
-                            <div class="text-right">
-                                <p class="text-[11px] text-slate-300 uppercase font-semibold">Team Total</p>
-                                <p id="lb-team-total" class="text-2xl font-black text-gold-400">0 pts</p>
+                        <div class="flex gap-3 shrink-0">
+                            <div class="px-4 py-2.5 rounded-2xl bg-white/10 border border-white/15 text-center">
+                                <p class="text-[10px] font-bold text-gold-300 uppercase">Team Total</p>
+                                <p id="lb-team-total" class="text-xl font-black text-white">0 pts</p>
+                            </div>
+                            <div class="px-4 py-2.5 rounded-2xl bg-white/10 border border-white/15 text-center">
+                                <p class="text-[10px] font-bold text-blue-200 uppercase">Members</p>
+                                <p id="lb-member-count" class="text-xl font-black text-white">0 Members</p>
                             </div>
                         </div>
                     </div>
 
-                    <!-- Top 3 Podium Cards -->
+                    <!-- Top 3 Podium -->
                     <div id="leaderboard-podium" class="grid grid-cols-1 md:grid-cols-3 gap-4">
-                        <!-- Populated dynamically -->
+                        <!-- Rendered dynamically -->
                     </div>
 
-                    <!-- Full Ranked Table / Lineup List -->
+                    <!-- Full Ranked Lineup -->
                     <div class="bg-white rounded-3xl shadow-sm border border-slate-200 overflow-hidden">
-                        <div class="p-4 sm:p-5 border-b border-slate-100 flex items-center justify-between">
-                            <h3 class="font-bold text-slate-900"><i class="fa-solid fa-ranking-star text-gold-500 mr-2"></i>Full Team Lineup</h3>
-                            <span class="text-xs font-semibold text-slate-500" id="lb-member-count">0 Members</span>
+                        <div class="p-4 sm:p-5 border-b border-slate-100 font-bold text-slate-900">
+                            <i class="fa-solid fa-ranking-star text-gold-500 mr-2"></i>Full Ranked Lineup
                         </div>
                         <div id="leaderboard-list" class="divide-y divide-slate-100">
-                            <!-- Populated dynamically -->
+                            <!-- Rendered dynamically -->
                         </div>
                     </div>
                 </section>
 
-                <!-- ========== VIEW 2B: TOP 20 POSTS (CASCADING 20→1 PTS) ========== -->
+                <!-- ========== VIEW 2B: TOP 20 POSTS ========== -->
                 <section id="view-top20" class="app-view hidden fade-in space-y-6">
                     <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-gradient-to-r from-orange-600 via-rose-600 to-navy-900 text-white p-6 rounded-3xl shadow-lg">
                         <div>
-                            <p class="text-xs font-bold text-amber-300 uppercase tracking-widest mb-1">
-                                <i class="fa-solid fa-fire-flame-curved mr-1"></i> Last 2 Weeks Most Viewed Rankings
+                            <p class="text-xs font-bold text-amber-200 uppercase tracking-widest mb-1">
+                                <i class="fa-solid fa-fire-flame-curved mr-1"></i> <span id="top20-month-label">December 2026</span>
                             </p>
-                            <h2 class="text-2xl sm:text-3xl font-extrabold">Top 20 Trending Posts</h2>
-                            <p class="text-sm text-orange-100 mt-1">Cascading points for <span id="top20-month-label" class="font-bold text-white"></span>: <strong>#1 = 20 pts</strong>, #2 = 19 pts, … down to <strong>#20 = 1 pt</strong>.</p>
-                        </div>
-                        <div class="text-left sm:text-right shrink-0">
-                            <p class="text-[11px] text-orange-200 uppercase font-semibold">Ranked Posts</p>
-                            <p id="top20-count-label" class="text-2xl font-black text-amber-300">0 Posts</p>
+                            <h2 class="text-2xl sm:text-3xl font-extrabold">Top 20 Most Viewed Posts</h2>
+                            <p class="text-sm text-orange-100 mt-1">Cascading points: Rank #1 earns 20 pts down to Rank #20 earning 1 pt.</p>
                         </div>
                     </div>
 
                     <!-- Platform Filter Pills -->
-                    <div class="flex flex-wrap items-center gap-2" id="top20-filter-pills">
+                    <div id="top20-filter-pills" class="flex flex-wrap gap-2">
                         <!-- Rendered dynamically -->
                     </div>
 
-                    <!-- #1 Trending Post Featured Hero Card -->
+                    <!-- Featured #1 Trending Post Hero Card -->
                     <div id="top20-hero-card">
                         <!-- Rendered dynamically -->
                     </div>
 
-                    <!-- Ranked Top 20 List -->
+                    <!-- Full Ranked Top 20 List -->
                     <div class="bg-white rounded-3xl shadow-sm border border-slate-200 overflow-hidden">
                         <div class="p-4 sm:p-5 border-b border-slate-100 flex items-center justify-between">
                             <h3 class="font-bold text-slate-900"><i class="fa-solid fa-ranking-star text-orange-500 mr-2"></i>Most Viewed Posts Lineup (Top 20)</h3>
@@ -569,6 +576,172 @@
                         </div>
                         <div id="top20-list" class="divide-y divide-slate-100">
                             <!-- Rendered dynamically -->
+                        </div>
+                    </div>
+                </section>
+
+                <!-- ========== VIEW 2C: WEEKLY ASSIGNED DUTIES (AUTO DONE / NOT DONE) ========== -->
+                <section id="view-weekly_duties" class="app-view hidden fade-in space-y-6">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-gradient-to-r from-cyan-700 via-blue-800 to-navy-900 text-white p-6 rounded-3xl shadow-lg">
+                        <div>
+                            <p class="text-xs font-bold text-cyan-300 uppercase tracking-widest mb-1">
+                                <i class="fa-solid fa-list-check mr-1"></i> Automatic Completion Tracker
+                            </p>
+                            <h2 class="text-2xl sm:text-3xl font-extrabold">Weekly Assigned Duties</h2>
+                            <p class="text-sm text-cyan-100 mt-1">Shows week-by-week assigned duties for each member. Automatically marks <strong>DONE</strong> when the member submits a matching duty entry.</p>
+                        </div>
+                        <div class="flex items-center gap-2 shrink-0">
+                            <button type="button" onclick="shiftWeeklyDutiesWeek(-7)" class="w-10 h-10 rounded-xl bg-white/15 hover:bg-white/25 text-white flex items-center justify-center transition" title="Previous Week">
+                                <i class="fa-solid fa-chevron-left"></i>
+                            </button>
+                            <div class="px-4 py-2 rounded-xl bg-white/10 border border-white/20 text-center min-w-[180px]">
+                                <p class="text-[10px] font-bold text-cyan-200 uppercase">Selected Week</p>
+                                <p id="weekly-range-label" class="text-sm font-extrabold text-white">-</p>
+                            </div>
+                            <button type="button" onclick="shiftWeeklyDutiesWeek(7)" class="w-10 h-10 rounded-xl bg-white/15 hover:bg-white/25 text-white flex items-center justify-center transition" title="Next Week">
+                                <i class="fa-solid fa-chevron-right"></i>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Summary KPIs -->
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                        <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200 flex items-center gap-4">
+                            <div class="w-12 h-12 rounded-2xl bg-blue-100 text-blue-600 flex items-center justify-center text-xl"><i class="fa-solid fa-clipboard-list"></i></div>
+                            <div>
+                                <p class="text-xs font-bold text-slate-400 uppercase">Total Assigned</p>
+                                <p id="wk-total-assigned" class="text-2xl font-black text-slate-900">0</p>
+                            </div>
+                        </div>
+                        <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200 flex items-center gap-4">
+                            <div class="w-12 h-12 rounded-2xl bg-emerald-100 text-emerald-600 flex items-center justify-center text-xl"><i class="fa-solid fa-circle-check"></i></div>
+                            <div>
+                                <p class="text-xs font-bold text-slate-400 uppercase">Done (Auto-Verified)</p>
+                                <p id="wk-total-done" class="text-2xl font-black text-emerald-600">0</p>
+                            </div>
+                        </div>
+                        <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200 flex items-center gap-4">
+                            <div class="w-12 h-12 rounded-2xl bg-rose-100 text-rose-600 flex items-center justify-center text-xl"><i class="fa-solid fa-clock"></i></div>
+                            <div>
+                                <p class="text-xs font-bold text-slate-400 uppercase">Not Done (Pending)</p>
+                                <p id="wk-total-pending" class="text-2xl font-black text-rose-600">0</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Filter by Member -->
+                    <div class="flex flex-wrap items-center justify-between gap-3">
+                        <div class="flex items-center gap-2">
+                            <label class="text-xs font-bold text-slate-600 uppercase">Filter Member:</label>
+                            <select id="weekly-member-filter" onchange="renderWeeklyDutiesView()" class="px-3.5 py-2 rounded-xl border border-slate-300 bg-white text-sm font-semibold outline-none focus:ring-2 focus:ring-cyan-500">
+                                <option value="all">All Members</option>
+                            </select>
+                        </div>
+                        <button type="button" onclick="resetWeeklyDutiesToToday()" class="px-4 py-2 rounded-xl bg-slate-200 hover:bg-slate-300 text-slate-800 text-xs font-bold transition">
+                            <i class="fa-solid fa-calendar-day mr-1"></i> Jump to Current Week
+                        </button>
+                    </div>
+
+                    <!-- User-by-User Assigned Duties List -->
+                    <div id="weekly-duties-container" class="space-y-4">
+                        <!-- Rendered dynamically -->
+                    </div>
+                </section>
+
+                <!-- ========== VIEW 2D: SUPER USER PROGRAMME SCHEDULER ========== -->
+                <section id="view-scheduler" class="app-view hidden fade-in space-y-6">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                        <div>
+                            <h2 class="text-2xl font-extrabold text-slate-900">Programme Scheduler (Recurring Calendar)</h2>
+                            <p class="text-sm text-slate-500">Schedule recurring TV programmes for a whole month or year and assign duties to one or more team members.</p>
+                        </div>
+                        <span class="px-3 py-1.5 rounded-full bg-purple-100 text-purple-700 text-xs font-bold uppercase tracking-wider self-start">
+                            <i class="fa-solid fa-shield-halved mr-1"></i> Super User Only
+                        </span>
+                    </div>
+
+                    <!-- Create Recurring Programme Form -->
+                    <div class="bg-white rounded-3xl shadow-md border border-slate-200 overflow-hidden">
+                        <div class="bg-navy-900 text-white p-5 border-b border-slate-800 flex items-center gap-3">
+                            <div class="w-10 h-10 rounded-xl bg-purple-500 text-white flex items-center justify-center">
+                                <i class="fa-solid fa-calendar-plus text-lg"></i>
+                            </div>
+                            <div>
+                                <h3 class="text-base font-bold">Add Recurring Programme & Assign Duties</h3>
+                                <p class="text-xs text-slate-300">Example: Every Tuesday at 18:30 — "Agriculture Programme" from start date to end date</p>
+                            </div>
+                        </div>
+                        <form onsubmit="createScheduledProgramme(event)" class="p-5 sm:p-6 space-y-5">
+                            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                                <div class="sm:col-span-2">
+                                    <label class="block text-xs font-bold text-slate-700 uppercase mb-1.5">Programme Name *</label>
+                                    <input type="text" id="sched-name" required placeholder="e.g., Agriculture Programme" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm outline-none focus:ring-2 focus:ring-purple-500">
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-bold text-slate-700 uppercase mb-1.5">Day of Week *</label>
+                                    <select id="sched-day" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm bg-white outline-none focus:ring-2 focus:ring-purple-500">
+                                        <option value="0">Sunday</option>
+                                        <option value="1">Monday</option>
+                                        <option value="2" selected>Tuesday</option>
+                                        <option value="3">Wednesday</option>
+                                        <option value="4">Thursday</option>
+                                        <option value="5">Friday</option>
+                                        <option value="6">Saturday</option>
+                                    </select>
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-bold text-slate-700 uppercase mb-1.5">Broadcast Time *</label>
+                                    <input type="time" id="sched-time" required value="18:30" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm outline-none focus:ring-2 focus:ring-purple-500">
+                                </div>
+                            </div>
+
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                                <div>
+                                    <label class="block text-xs font-bold text-slate-700 uppercase mb-1.5">Start Date *</label>
+                                    <input type="date" id="sched-start" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm outline-none focus:ring-2 focus:ring-purple-500">
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-bold text-slate-700 uppercase mb-1.5">End Date (Whole Month / Year) *</label>
+                                    <input type="date" id="sched-end" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm outline-none focus:ring-2 focus:ring-purple-500">
+                                </div>
+                            </div>
+
+                            <!-- Assign Members via Dropdown + Duty Category + Posts/Week & Posts/Day -->
+                            <div class="p-4 rounded-2xl bg-purple-50/60 border border-purple-200 space-y-3">
+                                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                                    <label class="block text-xs font-bold text-purple-900 uppercase">
+                                        <i class="fa-solid fa-user-tag mr-1"></i> Assign Member, Duty Category & Post Targets *
+                                    </label>
+                                    <button type="button" onclick="addSchedAssignmentRow()" class="px-3 py-1.5 rounded-lg bg-purple-600 hover:bg-purple-700 text-white text-xs font-bold transition self-start sm:self-auto">
+                                        <i class="fa-solid fa-plus mr-1"></i> Add Member / Duty
+                                    </button>
+                                </div>
+                                <p class="text-[11px] text-purple-800">Select a team member from the dropdown, choose a duty category, and set how many posts must be created <strong>per week</strong> and <strong>per day</strong>.</p>
+                                <div id="sched-assignments-list" class="space-y-2.5">
+                                    <!-- Populated dynamically -->
+                                </div>
+                            </div>
+
+                            <input type="hidden" id="sched-edit-id" value="">
+                            <div class="pt-3 border-t border-slate-100 flex justify-end gap-2">
+                                <button type="button" id="sched-cancel-edit-btn" onclick="cancelScheduleEdit()" class="hidden px-5 py-3 rounded-xl bg-slate-200 hover:bg-slate-300 text-slate-800 font-bold text-sm transition">
+                                    Cancel Edit
+                                </button>
+                                <button type="submit" id="sched-submit-btn" class="px-6 py-3 rounded-xl bg-purple-600 hover:bg-purple-700 text-white font-bold text-sm shadow-lg transition flex items-center gap-2">
+                                    <i class="fa-solid fa-calendar-check"></i> Generate Recurring Schedule
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+
+                    <!-- Active Schedules List -->
+                    <div class="bg-white rounded-3xl shadow-sm border border-slate-200 overflow-hidden">
+                        <div class="p-5 border-b border-slate-100 flex items-center justify-between">
+                            <h3 class="font-bold text-slate-900"><i class="fa-solid fa-calendar-week text-purple-600 mr-2"></i>Active Recurring Programme Schedules</h3>
+                            <span id="sched-count-label" class="text-xs font-bold text-slate-500">0 Schedules</span>
+                        </div>
+                        <div id="sched-active-list" class="divide-y divide-slate-100">
+                            <!-- Populated dynamically -->
                         </div>
                     </div>
                 </section>
@@ -769,6 +942,12 @@
         const STORAGE_KEY_SETTINGS = 'slrc_duty_settings_v1';
         const STORAGE_KEY_SESSION = 'slrc_duty_session_v1';
         const STORAGE_KEY_DESIGNATIONS = 'slrc_duty_designations_v1';
+        const STORAGE_KEY_SCHEDULES = 'slrc_duty_schedules_v1';
+
+        const SCHEDULABLE_DUTY_IDS = ['baseline', 'stretch', 'new_content', 'outdoor', 'analysis', 'programme_upload', 'script_writing', 'monitoring'];
+        const DAY_NAMES = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+        let schedules = [];
+        let selectedWeekStart = getStartOfWeek(new Date());
 
         const DEFAULT_DESIGNATIONS = [
             'Social Media Officer',
@@ -959,9 +1138,13 @@
             const storedEntries = localStorage.getItem(STORAGE_KEY_ENTRIES);
             const storedSettings = localStorage.getItem(STORAGE_KEY_SETTINGS);
             const storedDesignations = localStorage.getItem(STORAGE_KEY_DESIGNATIONS);
+            const storedSchedules = localStorage.getItem(STORAGE_KEY_SCHEDULES);
 
             if (storedSettings) {
                 try { settings = JSON.parse(storedSettings); } catch (e) {}
+            }
+            if (storedSchedules) {
+                try { schedules = JSON.parse(storedSchedules); } catch (e) {}
             }
             if (storedDesignations) {
                 try { designations = JSON.parse(storedDesignations); } catch (e) {}
@@ -1080,17 +1263,43 @@
         function saveEntries() { localStorage.setItem(STORAGE_KEY_ENTRIES, JSON.stringify(entries)); }
         function saveSettings() { localStorage.setItem(STORAGE_KEY_SETTINGS, JSON.stringify(settings)); }
         function saveDesignations() { localStorage.setItem(STORAGE_KEY_DESIGNATIONS, JSON.stringify(designations)); }
+        function saveSchedules() { localStorage.setItem(STORAGE_KEY_SCHEDULES, JSON.stringify(schedules)); }
 
         function syncDesignationSelects() {
-            const optionsHtml = designations.map(d => `<option value="${d}">${d}</option>`).join('');
-            const regRole = document.getElementById('reg-role');
-            if (regRole) regRole.innerHTML = optionsHtml;
-            const editDes = document.getElementById('edit-user-designation');
-            if (editDes) {
-                const currentVal = editDes.value;
-                editDes.innerHTML = optionsHtml;
-                if (currentVal && designations.includes(currentVal)) editDes.value = currentVal;
+            const regSelect = document.getElementById('reg-role');
+            const editSelect = document.getElementById('edit-user-designation');
+            const optionsHtml = designations
+                .map(d => `<option value="${d}">${d}</option>`)
+                .join('');
+            if (regSelect) {
+                const prev = regSelect.value;
+                regSelect.innerHTML = optionsHtml;
+                if (designations.includes(prev)) regSelect.value = prev;
             }
+            if (editSelect) {
+                const prev = editSelect.value;
+                editSelect.innerHTML = optionsHtml;
+                if (designations.includes(prev)) editSelect.value = prev;
+            }
+        }
+
+        function getStartOfWeek(d) {
+            const date = new Date(d.getFullYear(), d.getMonth(), d.getDate());
+            const day = date.getDay(); // 0=Sun..6=Sat
+            const diff = date.getDate() - day + (day === 0 ? -6 : 1); // Monday start
+            date.setDate(diff);
+            date.setHours(0, 0, 0, 0);
+            return date;
+        }
+
+        function formatYMD(d) {
+            return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+        }
+
+        function addDays(d, days) {
+            const copy = new Date(d.getTime());
+            copy.setDate(copy.getDate() + days);
+            return copy;
         }
 
         // ---------- UI HELPERS (Toasts & Modals) ----------
@@ -1278,10 +1487,13 @@
             document.getElementById('sidebar-user-role').textContent = currentUser.designation;
 
             const adminNav = document.getElementById('nav-admin-btn');
+            const schedNav = document.getElementById('nav-scheduler-btn');
             if (currentUser.role === 'admin') {
                 adminNav.classList.remove('hidden');
+                if (schedNav) schedNav.classList.remove('hidden');
             } else {
                 adminNav.classList.add('hidden');
+                if (schedNav) schedNav.classList.add('hidden');
             }
 
             populateMonthSelector();
@@ -1345,6 +1557,8 @@
             if (viewId === 'feed') renderFeedView();
             if (viewId === 'leaderboard') renderLeaderboard();
             if (viewId === 'top20') renderTop20View();
+            if (viewId === 'weekly_duties') renderWeeklyDutiesView();
+            if (viewId === 'scheduler') renderSchedulerView();
             if (viewId === 'profile') viewMemberProfile(currentUser.id);
             if (viewId === 'admin') renderAdminPanel();
         }
@@ -1356,6 +1570,8 @@
             if (id === 'feed') renderFeedView();
             if (id === 'leaderboard') renderLeaderboard();
             if (id === 'top20') renderTop20View();
+            if (id === 'weekly_duties') renderWeeklyDutiesView();
+            if (id === 'scheduler') renderSchedulerView();
             if (id === 'profile') viewMemberProfile(currentUser.id);
             if (id === 'admin') renderAdminPanel();
         }
@@ -2266,123 +2482,507 @@
             }).join('');
         }
 
-        // ---------- VIEW 2B: TOP 20 POSTS (CASCADING 20→1 PTS) ----------
+        // ---------- VIEW 2B: TOP 20 POSTS (CASCADING 20 → 1 PTS) ----------
         function setTop20Filter(platform) {
             top20PlatformFilter = platform;
             renderTop20View();
         }
 
         function renderTop20View() {
-            document.getElementById('top20-month-label').textContent = getMonthLabel(selectedMonth);
-            const allRanked = getTop20RankedPosts(selectedMonth, 'All');
-            const filtered = getTop20RankedPosts(selectedMonth, top20PlatformFilter);
-            document.getElementById('top20-count-label').textContent = `${Math.min(filtered.length, 20)} / ${filtered.length} Posts`;
+            const monthLabel = document.getElementById('top20-month-label');
+            if (monthLabel) monthLabel.textContent = getMonthLabel(selectedMonth);
 
-            // Filter Pills
+            // Render platform filter pills
+            const pillsEl = document.getElementById('top20-filter-pills');
             const filterOptions = ['All', ...PLATFORMS];
-            document.getElementById('top20-filter-pills').innerHTML = filterOptions.map(p => {
-                const active = top20PlatformFilter === p;
-                return `
-                    <button type="button" onclick="setTop20Filter('${p}')"
-                        class="px-4 py-2 rounded-xl text-xs font-bold border transition flex items-center gap-1.5 ${
-                            active
-                                ? 'bg-navy-900 border-navy-900 text-gold-400 shadow'
-                                : 'bg-white border-slate-200 text-slate-700 hover:border-blue-400'
-                        }">
-                        ${p !== 'All' ? PLATFORM_ICONS[p] : '<i class="fa-solid fa-layer-group"></i>'}
-                        <span>${p === 'All' ? 'All Platforms' : p}</span>
-                    </button>
-                `;
-            }).join('');
-
-            // #1 Trending Post Hero Card
-            const hero = document.getElementById('top20-hero-card');
-            if (filtered.length > 0) {
-                const top = filtered[0];
-                const plat = (top.platforms || [])[0] || 'Social Media';
-                const memberName = top.member ? top.member.name : 'Unknown Member';
-                const memberPhoto = top.member ? top.member.photo : 'https://placehold.co/150x150/0f172a/f59e0b?text=SLRC';
-                const overallRank = allRanked.find(x => x.id === top.id)?.rank || top.rank;
-                const cascadingPts = overallRank <= 20 ? Math.max(0, 21 - overallRank) : 0;
-
-                hero.innerHTML = `
-                    <div class="bg-gradient-to-br from-amber-50 via-white to-orange-50 rounded-3xl p-6 border-2 border-amber-400 shadow-lg flex flex-col md:flex-row items-center gap-6">
-                        <div class="relative shrink-0">
-                            <img src="${memberPhoto}" alt="${memberName}" class="w-24 h-24 rounded-full object-cover border-4 border-amber-400 shadow-md">
-                            <span class="absolute -bottom-2 -right-2 px-2.5 py-0.5 rounded-full bg-navy-900 text-gold-400 text-[10px] font-black shadow">🥇 #1 TRENDING</span>
-                        </div>
-                        <div class="flex-1 text-center md:text-left min-w-0">
-                            <div class="flex flex-wrap items-center justify-center md:justify-start gap-2 mb-1">
-                                <span class="px-2.5 py-0.5 rounded-full bg-white border border-slate-200 text-xs font-bold inline-flex items-center gap-1.5">
-                                    ${PLATFORM_ICONS[plat] || ''} ${plat}
-                                </span>
-                                <span class="text-xs font-semibold text-slate-500">${top.date}</span>
-                            </div>
-                            <h3 class="text-xl font-extrabold text-slate-900 truncate">${top.programme}</h3>
-                            <p class="text-sm font-bold text-blue-700 mt-0.5">Posted by ${memberName}</p>
-                            <div class="flex flex-wrap justify-center md:justify-start gap-2 mt-3">
-                                ${top.url ? `<a href="${top.url}" target="_blank" class="px-3.5 py-1.5 rounded-xl bg-navy-900 hover:bg-blue-700 text-white text-xs font-bold transition inline-flex items-center gap-1.5"><i class="fa-solid fa-arrow-up-right-from-square"></i> View Post</a>` : ''}
-                                ${top.analyticsDriveUrl ? `<a href="${top.analyticsDriveUrl}" target="_blank" class="px-3.5 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition inline-flex items-center gap-1.5"><i class="fa-brands fa-google-drive"></i> Analytics Report</a>` : ''}
-                            </div>
-                        </div>
-                        <div class="flex gap-3 shrink-0">
-                            <div class="text-center px-5 py-3 rounded-2xl bg-orange-600 text-white shadow">
-                                <p class="text-[10px] font-bold uppercase opacity-90">Total Views</p>
-                                <p class="text-2xl font-black">${(Number(top.views) || 0).toLocaleString()}</p>
-                            </div>
-                            <div class="text-center px-5 py-3 rounded-2xl bg-navy-900 text-gold-400 shadow">
-                                <p class="text-[10px] font-bold uppercase">Cascading</p>
-                                <p class="text-2xl font-black">+${cascadingPts}</p>
-                                <p class="text-[10px] text-slate-300">pts</p>
-                            </div>
-                        </div>
-                    </div>
-                `;
-            } else {
-                hero.innerHTML = `<div class="bg-white rounded-3xl p-8 text-center text-sm text-slate-400 border border-slate-200">No Top Posts logged for this filter in ${getMonthLabel(selectedMonth)}.</div>`;
+            if (pillsEl) {
+                pillsEl.innerHTML = filterOptions.map(p => {
+                    const isActive = top20PlatformFilter === p;
+                    return `
+                        <button type="button" onclick="setTop20Filter('${p}')"
+                            class="px-4 py-2 rounded-xl text-xs font-bold border transition inline-flex items-center gap-1.5 ${
+                                isActive
+                                    ? 'bg-navy-900 text-gold-400 border-navy-900 shadow-md'
+                                    : 'bg-white text-slate-700 border-slate-200 hover:border-orange-400'
+                            }">
+                            ${p === 'All' ? '<i class="fa-solid fa-layer-group"></i> All Platforms' : `${PLATFORM_ICONS[p]} ${p}`}
+                        </button>
+                    `;
+                }).join('');
             }
 
-            // Full Ranked Top 20 List
-            const list = document.getElementById('top20-list');
-            const displayPosts = filtered.slice(0, 20);
-            if (displayPosts.length === 0) {
-                list.innerHTML = `<div class="p-8 text-center text-sm text-slate-400">Submit posts via Category 10 (Last 2 Weeks Top Post) to populate the Top 20 rankings.</div>`;
+            const rankedPosts = getTop20RankedPosts(selectedMonth, top20PlatformFilter).slice(0, 20);
+            const heroEl = document.getElementById('top20-hero-card');
+            const listEl = document.getElementById('top20-list');
+
+            if (rankedPosts.length === 0) {
+                if (heroEl) heroEl.innerHTML = '';
+                if (listEl) {
+                    listEl.innerHTML = `<div class="p-8 text-center text-sm text-slate-400">No Top Post entries submitted for ${getMonthLabel(selectedMonth)}${top20PlatformFilter !== 'All' ? ' on ' + top20PlatformFilter : ''}.</div>`;
+                }
                 return;
             }
 
-            list.innerHTML = displayPosts.map(post => {
-                const plat = (post.platforms || [])[0] || 'General';
-                const memberName = post.member ? post.member.name : 'Unknown';
-                const memberPhoto = post.member ? post.member.photo : 'https://placehold.co/100x100/0f172a/f59e0b?text=U';
-                const overallRank = allRanked.find(x => x.id === post.id)?.rank || post.rank;
-                const cascadingPts = overallRank <= 20 ? Math.max(0, 21 - overallRank) : 0;
-
-                return `
-                    <div class="p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center gap-4 hover:bg-slate-50 transition">
-                        <div class="flex items-center gap-3.5 flex-1 min-w-0">
-                            <div class="w-9 h-9 rounded-full font-black text-sm flex items-center justify-center shrink-0 ${
-                                post.rank === 1 ? 'bg-gold-500 text-navy-950' :
-                                post.rank === 2 ? 'bg-slate-300 text-slate-800' :
-                                post.rank === 3 ? 'bg-orange-300 text-orange-950' : 'bg-slate-100 text-slate-600'
-                            }">#${post.rank}</div>
-                            <img src="${memberPhoto}" alt="${memberName}" class="w-11 h-11 rounded-full object-cover border-2 border-white shadow shrink-0">
+            // Featured #1 Trending Post Hero Card
+            const top = rankedPosts[0];
+            const topPlat = (top.platforms || [])[0] || '';
+            if (heroEl) {
+                heroEl.innerHTML = `
+                    <div class="bg-gradient-to-br from-amber-50 via-white to-orange-50 rounded-3xl p-5 sm:p-6 border-2 border-gold-400 shadow-md flex flex-col md:flex-row md:items-center justify-between gap-5">
+                        <div class="flex items-start gap-4 min-w-0 flex-1">
+                            <div class="relative shrink-0">
+                                <img src="${top.member ? top.member.photo : 'https://placehold.co/100x100/0f172a/f59e0b?text=SLRC'}" alt="${top.member ? top.member.name : 'Member'}" class="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl object-cover border-4 border-gold-400 shadow">
+                                <span class="absolute -top-2 -left-2 px-2 py-0.5 rounded-full bg-navy-900 text-gold-400 text-[10px] font-black shadow">🥇 #1</span>
+                            </div>
                             <div class="min-w-0 flex-1">
-                                <div class="flex items-center gap-2 flex-wrap">
-                                    <h4 class="font-bold text-slate-900 truncate">${post.programme}</h4>
-                                    <span class="px-2 py-0.5 rounded-md bg-slate-100 border border-slate-200 text-[10px] font-bold inline-flex items-center gap-1">${PLATFORM_ICONS[plat] || ''} ${plat}</span>
+                                <p class="text-[10px] font-black uppercase tracking-widest text-orange-600 mb-0.5">
+                                    <i class="fa-solid fa-fire mr-1"></i> #1 Most Viewed Trending Post
+                                </p>
+                                <h3 class="text-lg sm:text-xl font-extrabold text-slate-900 truncate">${top.programme}</h3>
+                                <p class="text-xs font-semibold text-slate-600 mt-0.5">
+                                    By <strong class="text-slate-900">${top.member ? top.member.name : 'Unknown'}</strong>
+                                    ${top.member ? `• ${top.member.designation}` : ''}
+                                </p>
+                                <div class="flex flex-wrap items-center gap-2 mt-3">
+                                    ${topPlat ? `<span class="px-2.5 py-1 rounded-lg bg-white border border-slate-200 text-xs font-bold inline-flex items-center gap-1.5">${PLATFORM_ICONS[topPlat] || ''} ${topPlat}</span>` : ''}
+                                    ${top.url ? `<a href="${top.url}" target="_blank" class="px-3 py-1 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold transition"><i class="fa-solid fa-arrow-up-right-from-square mr-1"></i>View Post</a>` : ''}
+                                    ${top.analyticsDriveUrl ? `<a href="${top.analyticsDriveUrl}" target="_blank" class="px-3 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition"><i class="fa-brands fa-google-drive mr-1"></i>Analytics Report</a>` : ''}
                                 </div>
-                                <p class="text-xs text-slate-500">${memberName} • ${post.date}</p>
                             </div>
                         </div>
-
-                        <div class="flex flex-wrap items-center justify-between sm:justify-end gap-2.5 shrink-0">
-                            <div class="text-right mr-1">
-                                <p class="text-sm font-black text-orange-600 leading-none">${(Number(post.views) || 0).toLocaleString()}</p>
-                                <p class="text-[9px] font-bold text-slate-400 uppercase">Views</p>
+                        <div class="flex sm:flex-col items-center justify-between md:items-end gap-2 shrink-0 border-t md:border-t-0 pt-3 md:pt-0 border-orange-200/70">
+                            <div class="text-left md:text-right">
+                                <p class="text-[10px] font-bold text-slate-500 uppercase">Total Views</p>
+                                <p class="text-2xl font-black text-orange-600">${(Number(top.views) || 0).toLocaleString()}</p>
                             </div>
-                            ${post.url ? `<a href="${post.url}" target="_blank" title="Open Post" class="px-2.5 py-1.5 rounded-xl bg-slate-100 hover:bg-blue-600 text-slate-700 hover:text-white text-[11px] font-bold transition"><i class="fa-solid fa-link"></i> Post</a>` : ''}
-                            ${post.analyticsDriveUrl ? `<a href="${post.analyticsDriveUrl}" target="_blank" title="Open Analytics Report" class="px-2.5 py-1.5 rounded-xl bg-emerald-100 hover:bg-emerald-600 text-emerald-800 hover:text-white text-[11px] font-bold transition"><i class="fa-brands fa-google-drive"></i> Report</a>` : ''}
-                            <span class="px-3 py-1 rounded-full bg-navy-900 text-gold-400 text-xs font-black">+${cascadingPts} pts</span>
+                            <span class="px-3.5 py-1.5 rounded-full bg-navy-900 text-gold-400 text-xs font-black">
+                                +${top.cascadingPoints} pts
+                            </span>
+                        </div>
+                    </div>
+                `;
+            }
+
+            // Full Ranked Top 20 List
+            if (listEl) {
+                listEl.innerHTML = rankedPosts.map(p => {
+                    const plat = (p.platforms || [])[0] || '';
+                    return `
+                        <div class="p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 hover:bg-slate-50 transition">
+                            <div class="flex items-center gap-3.5 min-w-0 flex-1">
+                                <div class="w-9 h-9 rounded-full font-black text-sm flex items-center justify-center shrink-0 ${
+                                    p.rank === 1 ? 'bg-gold-500 text-navy-950' :
+                                    p.rank === 2 ? 'bg-slate-300 text-slate-800' :
+                                    p.rank === 3 ? 'bg-orange-300 text-orange-950' : 'bg-slate-100 text-slate-600'
+                                }">#${p.rank}</div>
+                                <img src="${p.member ? p.member.photo : 'https://placehold.co/100x100/0f172a/f59e0b?text=SLRC'}" alt="${p.member ? p.member.name : 'Member'}" class="w-11 h-11 rounded-full object-cover border-2 border-white shadow shrink-0">
+                                <div class="min-w-0 flex-1">
+                                    <h4 class="font-bold text-slate-900 truncate">${p.programme}</h4>
+                                    <p class="text-xs text-slate-500 truncate">${p.member ? p.member.name : 'Unknown'} • ${p.date}</p>
+                                    <div class="flex flex-wrap items-center gap-2 mt-1">
+                                        ${plat ? `<span class="px-2 py-0.5 rounded-md bg-slate-100 text-slate-700 border border-slate-200 text-[10px] font-bold inline-flex items-center gap-1">${PLATFORM_ICONS[plat] || ''} ${plat}</span>` : ''}
+                                        ${p.url ? `<a href="${p.url}" target="_blank" class="text-[11px] font-bold text-blue-600 hover:underline"><i class="fa-solid fa-link mr-0.5"></i>Post Link</a>` : ''}
+                                        ${p.analyticsDriveUrl ? `<a href="${p.analyticsDriveUrl}" target="_blank" class="text-[11px] font-bold text-emerald-600 hover:underline"><i class="fa-brands fa-google-drive mr-0.5"></i>Analytics Drive</a>` : ''}
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="flex items-center justify-between sm:justify-end gap-4 shrink-0">
+                                <div class="text-right">
+                                    <p class="text-sm font-black text-orange-600">${(Number(p.views) || 0).toLocaleString()}</p>
+                                    <p class="text-[10px] font-bold text-slate-400 uppercase">Views</p>
+                                </div>
+                                <span class="px-3 py-1 rounded-full bg-amber-100 text-amber-900 text-xs font-black min-w-[68px] text-center">
+                                    +${p.cascadingPoints} pts
+                                </span>
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+            }
+        }
+
+        // ---------- VIEW 2D: SUPER USER PROGRAMME SCHEDULER ----------
+        let draftSchedAssignments = [];
+
+        function getDutyLabel(dutyId) {
+            const cat = DUTY_CATEGORIES.find(c => c.id === dutyId);
+            return cat ? cat.shortTitle : (dutyId === 'script_writing' ? 'Script Writing' : dutyId);
+        }
+
+        function renderSchedAssignmentRows() {
+            const wrap = document.getElementById('sched-assignments-list');
+            if (!wrap) return;
+            const approved = users.filter(u => u.status === 'approved');
+            if (draftSchedAssignments.length === 0) {
+                draftSchedAssignments.push({
+                    userId: approved[0]?.id || '',
+                    dutyId: SCHEDULABLE_DUTY_IDS[0],
+                    postsPerWeek: 1,
+                    postsPerDay: 1
+                });
+            }
+
+            wrap.innerHTML = draftSchedAssignments.map((row, idx) => `
+                <div class="grid grid-cols-1 md:grid-cols-12 gap-2.5 p-3 rounded-xl bg-white border border-purple-200 items-end">
+                    <div class="md:col-span-4">
+                        <label class="block text-[10px] font-bold text-slate-500 uppercase mb-1">Select Member</label>
+                        <select onchange="updateDraftSchedRow(${idx}, 'userId', this.value)" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-xs font-semibold bg-white outline-none focus:ring-2 focus:ring-purple-500">
+                            ${approved.map(u => `<option value="${u.id}" ${u.id === row.userId ? 'selected' : ''}>${u.name} (${u.designation})</option>`).join('')}
+                        </select>
+                    </div>
+                    <div class="md:col-span-3">
+                        <label class="block text-[10px] font-bold text-slate-500 uppercase mb-1">Duty Category</label>
+                        <select onchange="updateDraftSchedRow(${idx}, 'dutyId', this.value)" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-xs font-semibold bg-white outline-none focus:ring-2 focus:ring-purple-500">
+                            ${SCHEDULABLE_DUTY_IDS.map(id => `<option value="${id}" ${id === row.dutyId ? 'selected' : ''}>${getDutyLabel(id)}</option>`).join('')}
+                        </select>
+                    </div>
+                    <div class="md:col-span-2">
+                        <label class="block text-[10px] font-bold text-slate-500 uppercase mb-1">Posts / Week</label>
+                        <input type="number" min="1" value="${row.postsPerWeek || 1}" oninput="updateDraftSchedRow(${idx}, 'postsPerWeek', parseInt(this.value,10)||1)" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-xs font-bold outline-none focus:ring-2 focus:ring-purple-500">
+                    </div>
+                    <div class="md:col-span-2">
+                        <label class="block text-[10px] font-bold text-slate-500 uppercase mb-1">Posts / Day</label>
+                        <input type="number" min="1" value="${row.postsPerDay || 1}" oninput="updateDraftSchedRow(${idx}, 'postsPerDay', parseInt(this.value,10)||1)" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-xs font-bold outline-none focus:ring-2 focus:ring-purple-500">
+                    </div>
+                    <div class="md:col-span-1 flex justify-end">
+                        <button type="button" onclick="removeSchedAssignmentRow(${idx})" class="w-full md:w-9 h-9 rounded-lg bg-rose-100 hover:bg-rose-600 text-rose-700 hover:text-white transition flex items-center justify-center" title="Remove row">
+                            <i class="fa-solid fa-trash-can text-xs"></i>
+                        </button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function updateDraftSchedRow(idx, field, value) {
+            if (draftSchedAssignments[idx]) {
+                draftSchedAssignments[idx][field] = value;
+            }
+        }
+
+        function addSchedAssignmentRow() {
+            const approved = users.filter(u => u.status === 'approved');
+            draftSchedAssignments.push({
+                userId: approved[0]?.id || '',
+                dutyId: SCHEDULABLE_DUTY_IDS[0],
+                postsPerWeek: 1,
+                postsPerDay: 1
+            });
+            renderSchedAssignmentRows();
+        }
+
+        function removeSchedAssignmentRow(idx) {
+            if (draftSchedAssignments.length <= 1) {
+                showToast('At least one member assignment row is required.', 'warning');
+                return;
+            }
+            draftSchedAssignments.splice(idx, 1);
+            renderSchedAssignmentRows();
+        }
+
+        function renderSchedulerView() {
+            const startInput = document.getElementById('sched-start');
+            const endInput = document.getElementById('sched-end');
+            if (startInput && !startInput.value) {
+                startInput.value = formatYMD(new Date());
+            }
+            if (endInput && !endInput.value) {
+                const endOfMonth = new Date(new Date().getFullYear(), new Date().getMonth() + 1, 0);
+                endInput.value = formatYMD(endOfMonth);
+            }
+
+            renderSchedAssignmentRows();
+
+            const list = document.getElementById('sched-active-list');
+            const countLabel = document.getElementById('sched-count-label');
+            if (countLabel) countLabel.textContent = `${schedules.length} Schedule${schedules.length === 1 ? '' : 's'}`;
+            if (!list) return;
+
+            if (schedules.length === 0) {
+                list.innerHTML = `<div class="p-8 text-center text-sm text-slate-400">No recurring programmes scheduled yet. Create your first schedule above.</div>`;
+                return;
+            }
+
+            list.innerHTML = schedules.map(s => {
+                // Support both new `assignments` array and legacy `assignedUserIds` + `dutyIds`
+                let assignmentBadges = '';
+                if (Array.isArray(s.assignments) && s.assignments.length > 0) {
+                    assignmentBadges = s.assignments.map(a => {
+                        const uName = users.find(u => u.id === a.userId)?.name || 'Unknown';
+                        return `<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-slate-100 border border-slate-200 text-[11px] font-semibold text-slate-800">
+                            <strong class="text-purple-700">${uName}</strong> • ${getDutyLabel(a.dutyId)}
+                            <span class="px-1.5 py-0.5 rounded bg-purple-100 text-purple-800 text-[10px] font-bold">${a.postsPerWeek || 1}/wk</span>
+                            <span class="px-1.5 py-0.5 rounded bg-blue-100 text-blue-800 text-[10px] font-bold">${a.postsPerDay || 1}/day</span>
+                        </span>`;
+                    }).join('');
+                } else {
+                    const memberNames = (s.assignedUserIds || []).map(uid => users.find(u => u.id === uid)?.name || 'Unknown').join(', ');
+                    const dutyNames = (s.dutyIds || []).map(did => getDutyLabel(did)).join(', ');
+                    assignmentBadges = `<p class="text-xs text-slate-600"><strong class="text-slate-800">Assigned:</strong> ${memberNames} • <strong class="text-slate-800">Duties:</strong> ${dutyNames}</p>`;
+                }
+
+                return `
+                    <div class="p-4 sm:p-5 flex flex-col lg:flex-row lg:items-center justify-between gap-4 hover:bg-slate-50 transition">
+                        <div class="space-y-2 min-w-0 flex-1">
+                            <div class="flex flex-wrap items-center gap-2">
+                                <h4 class="font-extrabold text-slate-900">${s.programmeName}</h4>
+                                <span class="px-2.5 py-0.5 rounded-full bg-purple-100 text-purple-800 text-[10px] font-bold">
+                                    Every ${DAY_NAMES[s.dayOfWeek]} • ${s.time}
+                                </span>
+                                <span class="px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-600 text-[10px] font-bold">
+                                    ${s.startDate} → ${s.endDate}
+                                </span>
+                            </div>
+                            <div class="flex flex-wrap gap-1.5">${assignmentBadges}</div>
+                        </div>
+                        <div class="flex items-center gap-2 shrink-0 self-start lg:self-center">
+                            <button type="button" onclick="editSchedule('${s.id}')" class="px-3.5 py-2 rounded-xl bg-blue-100 hover:bg-blue-600 text-blue-700 hover:text-white text-xs font-bold transition">
+                                <i class="fa-solid fa-pen-to-square mr-1"></i> Edit / Reassign
+                            </button>
+                            <button type="button" onclick="deleteSchedule('${s.id}')" class="px-3.5 py-2 rounded-xl bg-rose-100 hover:bg-rose-600 text-rose-700 hover:text-white text-xs font-bold transition">
+                                <i class="fa-solid fa-trash-can mr-1"></i> Delete
+                            </button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function editSchedule(schedId) {
+            const s = schedules.find(x => x.id === schedId);
+            if (!s) return;
+            document.getElementById('sched-edit-id').value = s.id;
+            document.getElementById('sched-name').value = s.programmeName;
+            document.getElementById('sched-day').value = String(s.dayOfWeek);
+            document.getElementById('sched-time').value = s.time;
+            document.getElementById('sched-start').value = s.startDate;
+            document.getElementById('sched-end').value = s.endDate;
+
+            if (Array.isArray(s.assignments) && s.assignments.length > 0) {
+                draftSchedAssignments = s.assignments.map(a => ({ ...a }));
+            } else {
+                draftSchedAssignments = [];
+                (s.assignedUserIds || []).forEach(uid => {
+                    (s.dutyIds || []).forEach(did => {
+                        draftSchedAssignments.push({ userId: uid, dutyId: did, postsPerWeek: 1, postsPerDay: 1 });
+                    });
+                });
+            }
+
+            document.getElementById('sched-submit-btn').innerHTML = '<i class="fa-solid fa-floppy-disk"></i> Save Schedule Changes';
+            document.getElementById('sched-cancel-edit-btn').classList.remove('hidden');
+            renderSchedAssignmentRows();
+            document.getElementById('sched-name').focus();
+            showToast(`Editing "${s.programmeName}". Change member dropdowns to reassign.`, 'info');
+        }
+
+        function cancelScheduleEdit() {
+            document.getElementById('sched-edit-id').value = '';
+            document.getElementById('sched-name').value = '';
+            document.getElementById('sched-time').value = '18:30';
+            draftSchedAssignments = [];
+            document.getElementById('sched-submit-btn').innerHTML = '<i class="fa-solid fa-calendar-check"></i> Generate Recurring Schedule';
+            document.getElementById('sched-cancel-edit-btn').classList.add('hidden');
+            renderSchedAssignmentRows();
+        }
+
+        function createScheduledProgramme(event) {
+            event.preventDefault();
+            const editId = document.getElementById('sched-edit-id').value;
+            const programmeName = document.getElementById('sched-name').value.trim();
+            const dayOfWeek = parseInt(document.getElementById('sched-day').value, 10);
+            const time = document.getElementById('sched-time').value;
+            const startDate = document.getElementById('sched-start').value;
+            const endDate = document.getElementById('sched-end').value;
+
+            if (!programmeName || !startDate || !endDate) {
+                showToast('Please fill in Programme Name, Start Date, and End Date.', 'warning');
+                return;
+            }
+            if (endDate < startDate) {
+                showToast('End Date must be on or after the Start Date.', 'warning');
+                return;
+            }
+            const validAssignments = draftSchedAssignments
+                .filter(a => a.userId && a.dutyId)
+                .map(a => ({
+                    userId: a.userId,
+                    dutyId: a.dutyId,
+                    postsPerWeek: Math.max(1, parseInt(a.postsPerWeek, 10) || 1),
+                    postsPerDay: Math.max(1, parseInt(a.postsPerDay, 10) || 1)
+                }));
+            if (validAssignments.length === 0) {
+                showToast('Please add at least one member & duty assignment.', 'warning');
+                return;
+            }
+
+            const payload = {
+                id: editId || ('sched-' + Date.now()),
+                programmeName,
+                dayOfWeek,
+                time,
+                startDate,
+                endDate,
+                assignments: validAssignments,
+                assignedUserIds: [...new Set(validAssignments.map(a => a.userId))],
+                dutyIds: [...new Set(validAssignments.map(a => a.dutyId))]
+            };
+
+            if (editId) {
+                const idx = schedules.findIndex(s => s.id === editId);
+                if (idx !== -1) schedules[idx] = payload;
+                showToast(`Updated "${programmeName}" schedule & assignments!`, 'success');
+            } else {
+                schedules.unshift(payload);
+                showToast(`Scheduled "${programmeName}" every ${DAY_NAMES[dayOfWeek]} at ${time}!`, 'success');
+            }
+
+            saveSchedules();
+            cancelScheduleEdit();
+            renderSchedulerView();
+        }
+
+        function deleteSchedule(schedId) {
+            schedules = schedules.filter(s => s.id !== schedId);
+            saveSchedules();
+            renderSchedulerView();
+            showToast('Recurring programme schedule deleted.', 'info');
+        }
+
+        // ---------- VIEW 2C: WEEKLY ASSIGNED DUTIES (AUTO DONE / NOT DONE) ----------
+        function shiftWeeklyDutiesWeek(days) {
+            selectedWeekStart = addDays(selectedWeekStart, days);
+            renderWeeklyDutiesView();
+        }
+
+        function resetWeeklyDutiesToToday() {
+            selectedWeekStart = getStartOfWeek(new Date());
+            renderWeeklyDutiesView();
+        }
+
+        function renderWeeklyDutiesView() {
+            const weekEnd = addDays(selectedWeekStart, 6);
+            const startStr = formatYMD(selectedWeekStart);
+            const endStr = formatYMD(weekEnd);
+            document.getElementById('weekly-range-label').textContent = `${startStr} to ${endStr}`;
+
+            const filterSel = document.getElementById('weekly-member-filter');
+            const currentFilter = filterSel ? filterSel.value : 'all';
+            const approved = users.filter(u => u.status === 'approved');
+            if (filterSel) {
+                filterSel.innerHTML = `<option value="all">All Members</option>` + approved.map(u => `<option value="${u.id}" ${u.id === currentFilter ? 'selected' : ''}>${u.name}</option>`).join('');
+            }
+
+            // Generate all scheduled duty instances within this week
+            const instances = [];
+            for (let i = 0; i < 7; i++) {
+                const dayDate = addDays(selectedWeekStart, i);
+                const dayStr = formatYMD(dayDate);
+                const dow = dayDate.getDay();
+
+                schedules.forEach(s => {
+                    if (s.dayOfWeek === dow && dayStr >= s.startDate && dayStr <= s.endDate) {
+                        const rows = (Array.isArray(s.assignments) && s.assignments.length > 0)
+                            ? s.assignments
+                            : (s.assignedUserIds || []).flatMap(uid => (s.dutyIds || []).map(did => ({ userId: uid, dutyId: did, postsPerWeek: 1, postsPerDay: 1 })));
+
+                        rows.forEach(a => {
+                            if (currentFilter !== 'all' && a.userId !== currentFilter) return;
+                            const weekMatches = entries.filter(e =>
+                                e.userId === a.userId &&
+                                e.categoryId === a.dutyId &&
+                                e.date >= startStr &&
+                                e.date <= endStr
+                            );
+                            const requiredWeekly = Math.max(1, parseInt(a.postsPerWeek, 10) || 1);
+                            instances.push({
+                                scheduleId: s.id,
+                                date: dayStr,
+                                dayName: DAY_NAMES[dow],
+                                time: s.time,
+                                programmeName: s.programmeName,
+                                userId: a.userId,
+                                dutyId: a.dutyId,
+                                postsPerWeek: requiredWeekly,
+                                postsPerDay: Math.max(1, parseInt(a.postsPerDay, 10) || 1),
+                                completedCount: weekMatches.length,
+                                done: weekMatches.length >= requiredWeekly,
+                                matchedEntry: weekMatches[0] || null
+                            });
+                        });
+                    }
+                });
+            }
+
+            const totalAssigned = instances.length;
+            const totalDone = instances.filter(x => x.done).length;
+            const totalPending = totalAssigned - totalDone;
+
+            document.getElementById('wk-total-assigned').textContent = totalAssigned;
+            document.getElementById('wk-total-done').textContent = totalDone;
+            document.getElementById('wk-total-pending').textContent = totalPending;
+
+            const container = document.getElementById('weekly-duties-container');
+            if (instances.length === 0) {
+                container.innerHTML = `<div class="bg-white rounded-3xl p-8 text-center text-sm text-slate-400 border border-slate-200">No duties scheduled for this week (${startStr} to ${endStr}).</div>`;
+                return;
+            }
+
+            // Group by user
+            const byUser = {};
+            instances.forEach(inst => {
+                if (!byUser[inst.userId]) byUser[inst.userId] = [];
+                byUser[inst.userId].push(inst);
+            });
+
+            container.innerHTML = Object.entries(byUser).map(([uid, items]) => {
+                const u = users.find(usr => usr.id === uid);
+                if (!u) return '';
+                const doneCount = items.filter(x => x.done).length;
+                const pct = Math.round((doneCount / items.length) * 100);
+                return `
+                    <div class="bg-white rounded-3xl shadow-sm border border-slate-200 overflow-hidden">
+                        <div class="p-4 sm:p-5 border-b border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-slate-50/70">
+                            <div class="flex items-center gap-3">
+                                <img src="${u.photo}" alt="${u.name}" class="w-11 h-11 rounded-full object-cover border-2 border-white shadow shrink-0">
+                                <div>
+                                    <h4 class="font-bold text-slate-900">${u.name}</h4>
+                                    <p class="text-xs text-slate-500">${u.designation}</p>
+                                </div>
+                            </div>
+                            <div class="flex items-center gap-3">
+                                <div class="w-32 bg-slate-200 rounded-full h-2.5 overflow-hidden">
+                                    <div class="bg-emerald-500 h-2.5 rounded-full" style="width:${pct}%"></div>
+                                </div>
+                                <span class="text-xs font-black ${pct === 100 ? 'text-emerald-600' : 'text-slate-700'}">${doneCount}/${items.length} Done (${pct}%)</span>
+                            </div>
+                        </div>
+                        <div class="divide-y divide-slate-100">
+                            ${items.map(item => {
+                                const dutyLabel = getDutyLabel(item.dutyId);
+                                return `
+                                    <div class="p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-2 hover:bg-slate-50 transition">
+                                        <div>
+                                            <p class="text-sm font-bold text-slate-900">
+                                                ${item.programmeName}
+                                                <span class="text-xs font-semibold text-blue-600">• ${dutyLabel}</span>
+                                                <span class="ml-1.5 px-2 py-0.5 rounded bg-purple-100 text-purple-800 text-[10px] font-bold">Target: ${item.postsPerWeek}/wk • ${item.postsPerDay}/day</span>
+                                            </p>
+                                            <p class="text-xs text-slate-500">${item.dayName}, ${item.date} at ${item.time} • Progress: <strong>${item.completedCount}/${item.postsPerWeek}</strong> post(s)</p>
+                                        </div>
+                                        <div class="flex items-center gap-2 shrink-0">
+                                            ${item.done ? `
+                                                <span class="px-3 py-1 rounded-full bg-emerald-100 text-emerald-800 text-xs font-black inline-flex items-center gap-1">
+                                                    <i class="fa-solid fa-circle-check"></i> DONE (${item.completedCount}/${item.postsPerWeek})
+                                                </span>
+                                            ` : `
+                                                <span class="px-3 py-1 rounded-full bg-rose-100 text-rose-700 text-xs font-black inline-flex items-center gap-1">
+                                                    <i class="fa-solid fa-clock"></i> NOT DONE (${item.completedCount}/${item.postsPerWeek})
+                                                </span>
+                                            `}
+                                        </div>
+                                    </div>
+                                `;
+                            }).join('')}
                         </div>
                     </div>
                 `;
